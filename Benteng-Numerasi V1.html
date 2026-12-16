@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Benteng Numerasi — Fase C (SDN Ampera, Kec. Cibogo)</title>
+  <style>
+    :root {
+      --bg-dark: #140a08;
+      --bg-card: #23110d;
+      --bg-card-2: #311711;
+      --crimson: #b91c1c;
+      --crimson-dark: #7f1d1d;
+      --gold: #f59e0b;
+      --gold-light: #fde68a;
+      --cream: #fffbeb;
+      --muted: #d6c2b6;
+      --blue-bg: rgba(37, 99, 235, 0.25);
+      --red-bg: rgba(185, 28, 28, 0.28);
+      --border: rgba(245, 158, 11, 0.32);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      min-height: 100vh; color: var(--cream);
+      background: radial-gradient(circle at 50% 0%, rgba(185, 28, 28, 0.34), transparent 55%),
+                  linear-gradient(180deg, #100706 0%, var(--bg-dark) 65%, #090403 100%);
+      padding-bottom: 48px;
+    }
+
+    @keyframes animMudah {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-5px) scale(1.01); }
+    }
+    @keyframes animSedang {
+      0%, 100% { transform: translateX(0px) rotate(0deg); }
+      25% { transform: translateX(-4px) rotate(-1deg); }
+      75% { transform: translateX(4px) rotate(1deg); }
+    }
+    @keyframes animHots {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 rgba(245, 158, 11, 0); }
+      50% { transform: scale(1.03); box-shadow: 0 0 22px rgba(245, 158, 11, 0.45); }
+    }
+    @keyframes animBenar {
+      0% { transform: scale(1); }
+      40% { transform: translateY(-10px) scale(1.06); }
+      100% { transform: translateY(0px) scale(1); }
+    }
+    @keyframes animSalah {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    .av-anim-mudah { animation: animMudah 2.4s ease-in-out infinite; }
+    .av-anim-sedang { animation: animSedang 1.5s ease-in-out infinite; }
+    .av-anim-hots { animation: animHots 1.1s ease-in-out infinite; }
+    .av-anim-benar { animation: animBenar 0.55s ease; }
+    .av-anim-salah { animation: animSalah 0.5s ease; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 50; backdrop-filter: blur(10px);
+      background: rgba(16, 7, 6, 0.94); border-bottom: 1px solid var(--border);
+      padding: 12px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; color: var(--gold-light); font-size: 16px; }
+    .badge {
+      background: rgba(185, 28, 28, 0.35); border: 1px solid rgba(239, 68, 68, 0.6);
+      color: #fecaca; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    }
+    .badge-mode {
+      background: rgba(245, 158, 11, 0.2); border: 1px solid var(--gold);
+      color: var(--gold-light); padding: 4px 11px; border-radius: 999px; font-size: 11px; font-weight: 800;
+    }
+    .header-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .avatar-quick-pill {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--bg-card-2); border: 1.5px solid var(--gold);
+      color: var(--gold-light); padding: 5px 12px 5px 6px; border-radius: 999px;
+      font-size: 12px; font-weight: 800; cursor: pointer; transition: transform 0.12s ease;
+    }
+    .avatar-quick-pill:hover { transform: translateY(-1px); }
+    .avatar-quick-pill img {
+      width: 28px; height: 28px; border-radius: 50%; object-fit: cover;
+      border: 1px solid var(--gold-light); background: #0d0605;
+    }
+    .audio-bar { display: flex; flex-wrap: wrap; gap: 7px; }
+    .toggle-btn {
+      background: var(--bg-card-2); color: var(--muted); border: 1px solid var(--border);
+      padding: 7px 12px; border-radius: 999px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .toggle-btn.on { background: linear-gradient(135deg, var(--crimson), var(--crimson-dark)); border-color: var(--gold); color: var(--gold-light); }
+
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 26px 24px; }
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 22px;
+      padding: 26px 28px; margin-bottom: 22px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+    }
+    .hero-grid { display: grid; grid-template-columns: 1.45fr 0.9fr; gap: 28px; align-items: center; }
+    @media (max-width: 860px) { .hero-grid { grid-template-columns: 1fr; } }
+    h1 {
+      font-size: clamp(26px, 4.5vw, 40px); line-height: 1.12; font-weight: 900; text-transform: uppercase;
+      background: linear-gradient(90deg, #fffbeb, #fcd34d, #f59e0b);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin: 10px 0;
+    }
+    .sub { color: var(--muted); font-size: 13.5px; line-height: 1.62; }
+    .tabs-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; }
+    .tab-btn {
+      padding: 9px 15px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--bg-card-2); color: var(--cream); font-weight: 800; font-size: 12.5px; cursor: pointer;
+    }
+    .tab-btn.active { background: linear-gradient(135deg, var(--crimson), var(--crimson-dark)); border-color: var(--gold); color: var(--gold-light); }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 12px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--gold-light); margin-bottom: 5px; }
+    .field input, .field select, textarea.script-box {
+      width: 100%; padding: 10px 12px; border-radius: 11px; border: 1px solid var(--border);
+      background: #120806; color: var(--cream); font-size: 13.5px;
+    }
+    .pass-wrap { position: relative; display: flex; align-items: center; }
+    .pass-wrap input { padding-right: 42px; }
+    .eye-btn {
+      position: absolute; right: 7px; background: var(--bg-card-2); color: var(--gold-light);
+      border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; font-size: 12px;
+      cursor: pointer; line-height: 1;
+    }
+    .eye-btn:hover { border-color: var(--gold); }
+    textarea.script-box { min-height: 220px; font-family: Consolas, monospace; font-size: 12.5px; margin-top: 10px; }
+    .hint { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+    .gender-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
+    .gender-choice {
+      padding: 11px; border-radius: 12px; border: 1.5px solid var(--border);
+      background: var(--bg-card-2); color: var(--cream); font-weight: 800; cursor: pointer;
+    }
+    .gender-choice.active { background: linear-gradient(135deg, var(--crimson), var(--crimson-dark)); border-color: var(--gold); color: var(--gold-light); }
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold), #d97706); color: #190c08; border: none;
+      padding: 11px 18px; border-radius: 12px; font-weight: 900; font-size: 13.5px; cursor: pointer;
+    }
+    .btn-outline {
+      background: transparent; color: var(--gold-light); border: 1px solid var(--gold);
+      padding: 10px 15px; border-radius: 12px; font-weight: 700; font-size: 12.5px; cursor: pointer;
+    }
+    .img-frame {
+      background: #0d0605; border: 1.5px solid var(--border); border-radius: 16px;
+      padding: 12px; display: flex; align-items: center; justify-content: center;
+    }
+    .img-frame img { width: 100%; height: 175px; object-fit: contain; border-radius: 10px; display: block; }
+
+    .avatar-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-top: 16px; }
+    .avatar-card { background: var(--bg-card-2); border: 1.5px solid var(--border); border-radius: 18px; padding: 14px; text-align: center; }
+    .avatar-card.unlocked { cursor: pointer; transition: transform 0.14s ease, border-color 0.14s ease; }
+    .avatar-card.unlocked:hover { transform: translateY(-2px); border-color: var(--gold-light); }
+    .avatar-card.selected { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.38); }
+    .avatar-card.locked-dark { background: #0c0605; border-color: rgba(120, 113, 108, 0.25); cursor: not-allowed; }
+    .avatar-card.locked-dark img { filter: brightness(0.22) grayscale(0.9); }
+    .avatar-card.locked-dark .av-title, .avatar-card.locked-dark .av-sub { color: #78716c; }
+    .av-title { font-size: 14px; font-weight: 800; color: var(--gold-light); margin-top: 10px; }
+    .av-sub { font-size: 11.5px; color: var(--muted); margin: 4px 0 6px; }
+
+    .msg-box { margin-top: 12px; padding: 11px 14px; border-radius: 12px; font-size: 12.5px; font-weight: 700; display: none; }
+    .msg-box.show { display: block; }
+    .msg-ok { background: rgba(16, 185, 129, 0.2); border: 1px solid rgba(16, 185, 129, 0.5); color: #a7f3d0; }
+    .msg-err { background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.55); color: #fecaca; }
+
+    .modes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; margin-top: 16px; }
+    .mode-card {
+      background: var(--bg-card-2); border: 1.5px solid var(--border); border-radius: 18px;
+      padding: 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+    }
+    .topic-chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 16px; }
+    .topic-pill { padding: 10px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 800; cursor: pointer; border: 1.5px solid transparent; }
+    .topic-red { background: var(--red-bg); border-color: rgba(239, 68, 68, 0.7); color: #fecaca; }
+    .topic-blue { background: var(--blue-bg); border-color: rgba(96, 165, 250, 0.85); color: #dbeafe; }
+    .topic-pill.active-pick { box-shadow: 0 0 0 2px var(--gold); }
+    .topic-pill.locked-topic { opacity: 0.45; cursor: not-allowed; }
+
+    .countdown-stage {
+      display: none; text-align: center; padding: 48px 24px; margin: 16px 0; border-radius: 22px;
+      background: radial-gradient(circle, rgba(185, 28, 28, 0.45), rgba(14, 7, 6, 0.95)); border: 1.5px solid var(--gold);
+    }
+    .countdown-stage.show { display: block; }
+    .countdown-num { font-size: clamp(52px, 11vw, 90px); font-weight: 900; color: var(--gold-light); margin-top: 8px; }
+
+    .battle-focus {
+      display: none; background: linear-gradient(160deg, #24110d, #120806);
+      border: 1.5px solid var(--gold); border-radius: 24px; padding: 28px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55);
+    }
+    .battle-focus.show { display: block; }
+    .battle-top {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 22px;
+    }
+    .score-strip { display: flex; flex-wrap: wrap; gap: 10px; }
+    .score-pill {
+      background: rgba(12, 6, 5, 0.88); border: 1px solid var(--border);
+      border-radius: 12px; padding: 9px 15px; font-size: 13px; font-weight: 800; color: var(--gold-light);
+    }
+    .battle-main-grid {
+      display: grid; grid-template-columns: 1.75fr 0.8fr; gap: 26px; align-items: center;
+    }
+    @media (max-width: 860px) { .battle-main-grid { grid-template-columns: 1fr; } }
+    .q-badge-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .story-box {
+      background: rgba(12, 6, 5, 0.84); border: 1px solid var(--border);
+      border-radius: 18px; padding: 24px; font-size: 19px; line-height: 1.72; color: var(--cream); margin-bottom: 18px;
+    }
+    .opts-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(230px, 1fr)); gap: 14px;
+    }
+    @media (max-width: 620px) { .opts-grid { grid-template-columns: 1fr; } }
+    .opt-btn {
+      padding: 16px 18px; border-radius: 15px; border: 1.5px solid var(--border);
+      background: var(--bg-card-2); color: var(--cream); font-size: 15.5px; font-weight: 800;
+      cursor: pointer; text-align: left; transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--gold); transform: translateY(-2px); }
+    .opt-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .avatar-stage-card {
+      background: rgba(12, 6, 5, 0.86); border: 1.5px solid var(--border);
+      border-radius: 20px; padding: 16px; text-align: center;
+    }
+    .avatar-stage-card img { width: 100%; height: 225px; object-fit: contain; border-radius: 12px; display: block; }
+    .anim-tag {
+      margin-top: 10px; display: inline-block; padding: 5px 12px; border-radius: 999px;
+      background: rgba(245, 158, 11, 0.18); border: 1px solid var(--border);
+      color: var(--gold-light); font-size: 11.5px; font-weight: 800;
+    }
+
+    .review-box { margin-top: 18px; background: rgba(15, 7, 6, 0.92); border: 1px solid var(--border); border-radius: 18px; padding: 22px; }
+    .review-item { border-bottom: 1px dashed rgba(245, 158, 11, 0.2); padding: 10px 0; font-size: 13.5px; line-height: 1.6; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 12.5px; }
+    th, td { border: 1px solid var(--border); padding: 10px 11px; text-align: left; }
+    th { background: var(--bg-card-2); color: var(--gold-light); }
+    .hide { display: none; }
+
+    .site-footer {
+      max-width: 1240px; margin: 28px auto 0; padding: 16px 24px 0;
+      border-top: 1px solid var(--border); text-align: center;
+      color: var(--muted); font-size: 12.5px; line-height: 1.6;
+    }
+    .site-footer strong { color: var(--gold-light); }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <span>BENTENG NUMERASI</span>
+      <span class="badge">FASE C • BSKAP</span>
+    </div>
+
+    <div class="header-controls">
+      <button id="headerAvatarBtn" class="avatar-quick-pill" title="Buka Halaman / Kolom Pilih Avatar" onclick="openAvatarPage()">
+        <img id="headerAvatarImg" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgfRxCdwZbxgPc0NDG1EVY7lMf0eZH7tjDg3smXIcdfTrg5LdvXgjw2aJjxxP-c_a6CU9Y1lyhV2id5Uh6DfkNEbm_mfiUYYv-eoDxgZ8tRrXME9Xzc2O60zbpKPf2EiEuPkjxmk9jMu0xgJGFHQxvj69wURiqy3yjE8hii7NoopILygRW1i2qu-FAnodv-/s1152/Lv%201%20Putra.jpeg" alt="Avatar Aktif" />
+        <span id="headerAvatarInfo">🎭 Pilih Avatar • Pejuang</span>
+      </button>
+
+      <div class="audio-bar">
+        <button id="tglMusic" class="toggle-btn" onclick="toggleMusic()">🎵 Musik Latar: OFF</button>
+        <button id="tglRight" class="toggle-btn on" onclick="toggleRightSound()">📢 Merdeka (Benar): ON</button>
+        <button id="tglWrong" class="toggle-btn on" onclick="toggleWrongSound()">💥 Tembakan (Salah): ON</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="authSection" class="card">
+      <div class="hero-grid">
+        <div>
+          <span class="badge">AKUN SISWA &amp; GURU TERPISAH</span>
+          <h1>Benteng Numerasi</h1>
+          <p class="sub">Masuk atau daftar akun siswa untuk berlatih numerasi Fase C (Kelas 5 &amp; 6), atau masuk akun guru untuk mengelola Google Sheet dan menelaah ketuntasan murid.</p>
+
+          <div class="tabs-row">
+            <button id="tabSiswaLogin" class="tab-btn active" onclick="switchTab('siswaLogin')">Login Siswa</button>
+            <button id="tabSiswaReg" class="tab-btn" onclick="switchTab('siswaReg')">Register Siswa</button>
+            <button id="tabGuruLogin" class="tab-btn" onclick="switchTab('guruLogin')">Login Guru</button>
+            <button id="tabGuruReg" class="tab-btn" onclick="switchTab('guruReg')">Register Guru</button>
+          </div>
+
+          <div id="formSiswaLogin">
+            <div class="form-grid">
+              <div class="field"><label>Username Siswa</label><input id="sLoginUser" type="text" placeholder="username siswa" /></div>
+              <div class="field">
+                <label>Password Siswa</label>
+                <div class="pass-wrap">
+                  <input id="sLoginPass" type="password" placeholder="••••••" />
+                  <button type="button" class="eye-btn" title="Lihat/Sembunyikan Password" onclick="togglePassVisibility('sLoginPass', this)">👁️</button>
+                </div>
+              </div>
+            </div>
+            <div style="margin-top:14px;"><button class="btn-gold" onclick="loginStudent()">Masuk Akun Siswa</button></div>
+          </div>
+
+          <div id="formSiswaReg" class="hide">
+            <div class="form-grid">
+              <div class="field"><label>Nama Siswa *</label><input id="sRegName" type="text" placeholder="Nama lengkap" /></div>
+              <div class="field"><label>Kelas *</label><select id="sRegClass"><option value="Kelas 5">Kelas 5</option><option value="Kelas 6">Kelas 6</option></select></div>
+              <div class="field">
+                <label>NISN (10 Digit) *</label>
+                <input id="sRegNisn" type="text" inputmode="numeric" maxlength="10" placeholder="0134567890" oninput="this.value=this.value.replace(/\D/g,'')" />
+                <div class="hint">Wajib 10 digit angka.</div>
+              </div>
+              <div class="field"><label>No. Absen *</label><input id="sRegAbsen" type="text" inputmode="numeric" maxlength="2" placeholder="01" oninput="this.value=this.value.replace(/\D/g,'')" /></div>
+              <div class="field"><label>Username *</label><input id="sRegUser" type="text" placeholder="username" /></div>
+              <div class="field">
+                <label>Password *</label>
+                <div class="pass-wrap">
+                  <input id="sRegPass" type="password" placeholder="buat password" />
+                  <button type="button" class="eye-btn" title="Lihat/Sembunyikan Password" onclick="togglePassVisibility('sRegPass', this)">👁️</button>
+                </div>
+              </div>
+            </div>
+            <div style="margin-top:12px;">
+              <label style="font-size:12px; font-weight:700; color:var(--gold-light);">Pilih Gender Pejuang:</label>
+              <div class="gender-row">
+                <button id="regPutra" class="gender-choice active" onclick="chooseGender('Putra')">Putra</button>
+                <button id="regPutri" class="gender-choice" onclick="chooseGender('Putri')">Putri</button>
+              </div>
+            </div>
+            <div style="margin-top:14px;"><button class="btn-gold" onclick="registerStudent()">Daftar &amp; Cetak Kartu Akun</button></div>
+          </div>
+
+          <div id="formGuruLogin" class="hide">
+            <div class="form-grid">
+              <div class="field"><label>Email Guru</label><input id="gLoginEmail" type="email" placeholder="guru@sekolah.sch.id" /></div>
+              <div class="field">
+                <label>Password Guru</label>
+                <div class="pass-wrap">
+                  <input id="gLoginPass" type="password" placeholder="••••••" />
+                  <button type="button" class="eye-btn" title="Lihat/Sembunyikan Password" onclick="togglePassVisibility('gLoginPass', this)">👁️</button>
+                </div>
+              </div>
+            </div>
+            <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn-gold" onclick="loginTeacher()">Masuk Ruang Kerja Guru</button>
+              <button class="btn-outline" onclick="recoverPassword()">Lupa Password</button>
+            </div>
+          </div>
+
+          <div id="formGuruReg" class="hide">
+            <div class="form-grid">
+              <div class="field"><label>Nama Guru *</label><input id="gRegName" type="text" placeholder="Nama lengkap" /></div>
+              <div class="field">
+                <label>NIP (18 Digit) *</label>
+                <input id="gRegNip" type="text" inputmode="numeric" maxlength="18" placeholder="198504122010011005" oninput="this.value=this.value.replace(/\D/g,'')" />
+                <div class="hint">Wajib 18 digit angka.</div>
+              </div>
+              <div class="field"><label>No. HP *</label><input id="gRegHp" type="text" inputmode="numeric" placeholder="08xxxxxxxxxx" oninput="this.value=this.value.replace(/\D/g,'')" /></div>
+              <div class="field"><label>Email Guru *</label><input id="gRegEmail" type="email" placeholder="email@sekolah.sch.id" /></div>
+              <div class="field"><label>Email Pemulihan *</label><input id="gRegRecovery" type="email" placeholder="cadangan@gmail.com" /></div>
+              <div class="field">
+                <label>Password *</label>
+                <div class="pass-wrap">
+                  <input id="gRegPass" type="password" placeholder="buat password" />
+                  <button type="button" class="eye-btn" title="Lihat/Sembunyikan Password" onclick="togglePassVisibility('gRegPass', this)">👁️</button>
+                </div>
+              </div>
+            </div>
+            <div style="margin-top:14px;"><button class="btn-gold" onclick="registerTeacher()">Daftar &amp; Cetak Kartu Akun Guru</button></div>
+          </div>
+
+          <div id="authMsg" class="msg-box"></div>
+        </div>
+
+        <div class="img-frame" style="flex-direction:column; gap:10px; padding:18px;">
+          <img id="previewImg" src="" alt="Pratinjau Avatar &amp; Benteng" />
+          <div id="previewLabel" style="font-size:13.5px; font-weight:800; color:var(--gold-light); text-align:center;"></div>
+        </div>
+      </div>
+    </section>
+
+    <div id="studentLobby">
+      <section id="studentTopicPage" class="hide">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;">
+            <div>
+              <div id="sTitle" style="font-size:20px; font-weight:900; color:var(--gold-light);"></div>
+              <div id="sMeta" class="sub"></div>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+              <span class="badge" id="sBadgeClass">Kelas 5</span>
+              <span class="badge" id="sBadgeLevel">Level: 1/4</span>
+              <button class="btn-outline" onclick="openAvatarPage()">🎭 Halaman Pilih Avatar</button>
+              <button class="btn-outline" onclick="downloadCurrentStudentCard()">Unduh Kartu Akun</button>
+              <button class="btn-outline" onclick="logout()">Keluar</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="color:var(--gold-light); font-size:18px;">3 Pilihan Permainan Fase C (BSKAP)</h3>
+          <p class="sub">Topik merah = belum tuntas, biru = tuntas. Setiap mode memakai bank soal BSKAP yang berbeda dan pilihan jawaban diacak otomatis setiap kali memulai.</p>
+
+          <div class="modes-grid">
+            <div class="mode-card">
+              <div><h4 style="color:var(--gold-light); font-size:15px; margin-bottom:6px;">1. Latihan Mandiri</h4><p class="sub">Bank soal mandiri; tidak dikirim ke Google Sheet.</p></div>
+              <button class="btn-gold" onclick="openMode('mandiri')">Pilih Topik Mandiri</button>
+            </div>
+            <div class="mode-card">
+              <div><h4 style="color:var(--gold-light); font-size:15px; margin-bottom:6px;">2. Penugasan Guru</h4><p class="sub">Bank soal penugasan; laporan masuk ke sheet per topik &amp; analisis.</p></div>
+              <button class="btn-gold" onclick="openMode('penugasan')">Pilih Topik Penugasan</button>
+            </div>
+            <div class="mode-card">
+              <div><h4 style="color:var(--gold-light); font-size:15px; margin-bottom:6px;">3. Rebut Benteng (Multiplayer)</h4><p class="sub">Bank soal multiplayer; mencatat 2 pemain &amp; pemenang.</p></div>
+              <button class="btn-gold" onclick="openMode('multiplayer')">Pilih Topik Rebut Benteng</button>
+            </div>
+          </div>
+
+          <div id="topicPickerPanel" class="hide" style="margin-top:20px; padding-top:18px; border-top:1px solid var(--border);">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+              <h4 id="pickerTitle" style="color:var(--gold-light); font-size:16px;">Pilih Topik</h4>
+              <button class="btn-outline" onclick="closeTopicPicker()">Batal</button>
+            </div>
+
+            <div id="multiSetup" class="hide" style="margin-top:12px;">
+              <div class="form-grid">
+                <div class="field"><label>Nama Pengguna 1</label><input id="p1Input" type="text" /></div>
+                <div class="field"><label>Nama Pengguna 2</label><input id="p2Input" type="text" value="Raka" /></div>
+              </div>
+            </div>
+
+            <div style="margin-top:12px;">
+              <div style="font-size:12.5px; font-weight:700; color:var(--gold-light);">Klik topik untuk memulai hitungan mundur 3-2-1-MULAI:</div>
+              <div id="topicChips" class="topic-chips"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="studentAvatarPage" class="card hide">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+          <div>
+            <span class="badge-mode">HALAMAN PILIH AVATAR &amp; IDENTITAS PEJUANG</span>
+            <h3 style="color:var(--gold-light); font-size:19px; margin-top:6px;">Pilih Avatar Pejuang</h3>
+            <div id="avPageIdentity" class="sub" style="margin-top:2px;"></div>
+          </div>
+          <button class="btn-gold" onclick="backToTopicPage()">← Kembali ke Pemilihan Topik</button>
+        </div>
+        <div id="studentAvatars" class="avatar-grid"></div>
+      </section>
+    </div>
+
+    <div id="countdownBox" class="countdown-stage">
+      <div id="countdownSub" class="sub" style="color:var(--gold-light); font-weight:800; font-size:14px;">BERSIAP!</div>
+      <div id="countdownNum" class="countdown-num">3</div>
+    </div>
+
+    <section id="battleScreen" class="battle-focus">
+      <div class="battle-top">
+        <div class="score-strip">
+          <div class="score-pill" id="pillTopic">Topik</div>
+          <div class="score-pill" id="pillNo">Soal 1 / 10</div>
+          <div class="score-pill" id="pillP1">Nilai: 0</div>
+          <div class="score-pill hide" id="pillP2">Nilai Pengguna 2: 0</div>
+        </div>
+        <button class="btn-outline" onclick="exitBattleToLobby()">Kembali ke Beranda</button>
+      </div>
+
+      <div class="battle-main-grid">
+        <div>
+          <div class="q-badge-row">
+            <span class="badge-mode" id="qModeOutside">Mode: Latihan Mandiri</span>
+            <span class="badge" id="qLevelBadge">Tingkat: Mudah</span>
+            <span id="qFeedbackNote" class="sub" style="color:var(--gold-light); font-weight:700;">Sekali jawab per soal</span>
+          </div>
+          <div id="qText" class="story-box"></div>
+          <div id="qOpts" class="opts-grid"></div>
+        </div>
+
+        <div class="avatar-stage-card">
+          <div id="qAvatarAnimWrap" class="av-anim-mudah">
+            <img id="qAvatarImg" src="" alt="Hiasan Avatar Pejuang" />
+          </div>
+          <div id="qAvatarName" style="font-size:13.5px; font-weight:800; color:var(--gold-light); margin-top:10px;"></div>
+          <div id="qAnimLabel" class="anim-tag">Animasi Siaga Pemanasan</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="resultSection" class="review-box hide"></section>
+
+    <section id="teacherHome" class="card hide">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <div>
+          <div id="tTitle" style="font-size:20px; font-weight:900; color:var(--gold-light);"></div>
+          <div id="tMeta" class="sub"></div>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn-outline" onclick="downloadCurrentTeacherCard()">Unduh Kartu Akun Guru</button>
+          <button class="btn-outline" onclick="logout()">Keluar</button>
+        </div>
+      </div>
+
+      <div class="tabs-row" style="margin-top:16px;">
+        <button id="tTabScript" class="tab-btn active" onclick="switchTeacherView('script')">1. Apps Script &amp; URL Sheet</button>
+        <button id="tTabAnalysis" class="tab-btn" onclick="switchTeacherView('analysis')">2. Telaah Ketuntasan &amp; Rekap</button>
+      </div>
+
+      <div id="teacherViewScript">
+        <div class="field" style="margin-top:12px;">
+          <label>URL Web App Google Apps Script</label>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <input id="tSheetUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" style="flex:1; min-width:260px;" />
+            <button class="btn-gold" onclick="saveTeacherUrl()">Simpan URL</button>
+          </div>
+        </div>
+        <div style="margin-top:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <label style="font-size:12.5px; font-weight:800; color:var(--gold-light);">Kode Google Apps Script</label>
+            <button class="btn-outline" onclick="copyTeacherScript()">Salin Kode</button>
+          </div>
+          <textarea id="tAppsScriptArea" class="script-box" readonly></textarea>
+        </div>
+      </div>
+
+      <div id="teacherViewAnalysis" class="hide">
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Nama Siswa</th><th>NISN</th><th>Kelas</th><th>Topik Tuntas</th><th>Topik Belum Tuntas</th></tr></thead>
+            <tbody id="tAnalysisBody"></tbody>
+          </table>
+        </div>
+        <h4 style="color:var(--gold-light); font-size:15px; margin-top:20px;">Rekap Multiplayer Tersimpan di Perangkat</h4>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Pengguna 1</th><th>Pengguna 2</th><th>Nilai 1</th><th>Nilai 2</th><th>Pemenang</th><th>Topik</th></tr></thead>
+            <tbody id="tMultiBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div>&copy; 2026 <strong>Benteng Numerasi Fase C</strong> — Buatan <strong>Gunawan, S.Pd</strong>, <strong>SDN Ampera</strong>, <strong>Kecamatan Cibogo</strong>.</div>
+  </footer>
+
+  <script>
+    function togglePassVisibility(inputId, btnEl) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      const isHidden = inp.type === "password";
+      inp.type = isHidden ? "text" : "password";
+      btnEl.textContent = isHidden ? "🙈" : "👁️";
+    }
+
+    const VISUALS = {
+      Putra: [
+        { level: 1, name: "Pejuang Putra Lv. 1", fortress: "Gubuk Pos Awal", img: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgfRxCdwZbxgPc0NDG1EVY7lMf0eZH7tjDg3smXIcdfTrg5LdvXgjw2aJjxxP-c_a6CU9Y1lyhV2id5Uh6DfkNEbm_mfiUYYv-eoDxgZ8tRrXME9Xzc2O60zbpKPf2EiEuPkjxmk9jMu0xgJGFHQxvj69wURiqy3yjE8hii7NoopILygRW1i2qu-FAnodv-/s1152/Lv%201%20Putra.jpeg" },
+        { level: 2, name: "Pejuang Putra Lv. 2", fortress: "Pos Kayu Pertahanan", img: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhlbJUSa9OOSgDDKe_dVa3UzpNN4LP1AJN4lOIV_UmwqoMAkv1BbdhN8Gto-C364ghMnQMkffUIWejenaUdQ8TAHEyFgrSwupyIEzZFw2QdLanAafL31y8ZD1q-zjoMc74hJHPU8SKDQhtmM9F2DQ4MVZXJJW40869WBGiO_xZgZjzm795cpprpciPUd5Rn/s1152/Lv%202%20Putra.jpeg" },
+        { level: 3, name: "Pejuang Putra Lv. 3", fortress: "Benteng Batu Pejuang", img: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEinNNhHfuhxMe8rw61IV84HqEjt9O0znXVu9qy9itI11HZqstI807rvuyQLXOl22HyfeHBJBxuudRYnFxmH577AdrvXHQ_goS1RnpzUFjpYAyDLeGdUdY2nmBmjs-sqdZ2yb1wSWwFD9RlrwAGgW7BOFWPCTZuMZ46CQNedOM7q4eEvqG1VF_7GMSatNgWi/s1152/Lv%203%20Putra.jpeg" },
+        { level: 4, name: "Pejuang Putra Lv. 4", fortress: "Benteng Kota Megah", img: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjkDVU6p9-NNRcpUW5QB8bFmRcrULryZyHsDUvjtLLalAmd40l9Dgg3XkI7hHqW6LqXm1t9z1cFn9lhpctmPxMau2XzNf7mMX0DuP2oN6kB1ui-5mqqXrz9ROSTgyQFYf887j4Wl0WoU7v_-T2TS7LMfCcdEyF9QTWF2IEEYauXGRkCjGa6FNdCfKoJ2snB/s1152/Gemini_Generated_Image_au5ii0au5ii0au5i.jpeg" }
+      ],
+      Putri: [
+        { level: 1, name: "Pejuang Putri Lv. 1", fortress: "Gubuk Pos Awal", img: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgAgkQeHLsXiBCEt5XQnaXuyHAe-AUSMXVhfvxgg5iG2HSM9SVd4nsA3wzCGTadsg6FjaA9cfiEpgfviZEXc5l03MNziK3Lhxm1TM-x9VL5UeOTk3S7FD0JbWcQT7kM3PEU5iurOesbDDyZLyZEcNKmmcWBhkHsjGQRqesG8adTpcK58FJXebe0z18dZZMR/s1152/Lv%201%20Putri.jpeg" },
+        { level: 2, name: "Pejuang Putri Lv. 2", fortress: "Pos Kayu Pertahanan", img: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhzb76KM111Hfyaadf46BxsmTz6HhquRTlXHLU7b3x05WFsJlcKA2gxIOwPkwZTy3Bd4gOIJrczhjzv2-7XXvpgQ5Cz-WquFr4i2bqAW4r401SY-5PGKFo_GB0G9MDBZP8N6jGUzxzHB6jR9FZwEY90kCYDSEZ00XycPXvadx69imn8gQKkVlFG_wOjZKqY/s1152/Lv%202%20Putri.jpeg" },
+        { level: 3, name: "Pejuang Putri Lv. 3", fortress: "Benteng Batu Pejuang", img: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEghLm2Gg-cLpNogfRGO8LthKqFJUtrMbZzEAmxLx4iQJUrFoW99Mr_pzEvw_6g7Hgts8QNkjROEhc4WSLpuNqnk0qMSnTOkpe8H5nPtrlGOnEmoAXFMLEcw0oC8mYiqQKsZQDJQGPNkoouU6IAx_s4ZdWDStI_OE14a-Qt5-WtCdRmLtuSQrbP1Nuou7ZBv/s1152/Lv.%203%20Putri.jpeg" },
+        { level: 4, name: "Pejuang Putri Lv. 4", fortress: "Benteng Kota Megah", img: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgAdcfR1Jxamsr3rGuF2S8uedA4bczMQhiQLA1TtwMwV4ZW1TRju0-X5fCMwME9EV9OgN-UQJskY-2gbODUS5st2UJTZegNEGvYlJFHjc8jT5FG2n8tybvkhzrUUjFg13Vw8SDz2UoP8h-fETFvW0mNZmKRfjHWappjvWFc1mc1dC1LWlLAeZ5aVT4evSSz/s1152/Gemini_Generated_Image_b7vqhnb7vqhnb7vq.jpeg" }
+      ]
+    };
+
+    const AUDIO_CFG = {
+      music: "https://setragalih21.github.io/aset-audio/latar%20game.mp3",
+      right: "https://setragalih21.github.io/aset-audio/Merdeka%20(2).mp3",
+      wrong: "https://setragalih21.github.io/aset-audio/8-tembakan.mp3"
+    };
+
+    const bgMusic = new Audio(AUDIO_CFG.music);
+    bgMusic.loop = true;
+    const soundState = { music: false, right: true, wrong: true };
+
+    function playSound(kind) {
+      if (kind === "right" && !soundState.right) return;
+      if (kind === "wrong" && !soundState.wrong) return;
+      const a = new Audio(kind === "right" ? AUDIO_CFG.right : AUDIO_CFG.wrong);
+      a.currentTime = 0;
+      a.play().catch(() => {});
+    }
+
+    function toggleMusic() {
+      soundState.music = !soundState.music;
+      const b = document.getElementById("tglMusic");
+      b.classList.toggle("on", soundState.music);
+      b.textContent = soundState.music ? "🎵 Musik Latar: ON" : "🎵 Musik Latar: OFF";
+      if (soundState.music) bgMusic.play().catch(() => {}); else bgMusic.pause();
+    }
+    function toggleRightSound() {
+      soundState.right = !soundState.right;
+      const b = document.getElementById("tglRight");
+      b.classList.toggle("on", soundState.right);
+      b.textContent = soundState.right ? "📢 Merdeka (Benar): ON" : "📢 Merdeka (Benar): OFF";
+      if (soundState.right) playSound("right");
+    }
+    function toggleWrongSound() {
+      soundState.wrong = !soundState.wrong;
+      const b = document.getElementById("tglWrong");
+      b.classList.toggle("on", soundState.wrong);
+      b.textContent = soundState.wrong ? "💥 Tembakan (Salah): ON" : "💥 Tembakan (Salah): OFF";
+      if (soundState.wrong) playSound("wrong");
+    }
+
+    const TOPICS_BY_GRADE = {
+      "Kelas 5": [
+        { id: "k5_bil", name: "Kelas 5 • Bilangan Cacah s.d. 1.000.000" },
+        { id: "k5_pec", name: "Kelas 5 • Pecahan, Desimal & Persen" },
+        { id: "k5_geo", name: "Kelas 5 • KPK, FPB & Luas Bangun Datar" },
+        { id: "k5_vol", name: "Kelas 5 • Volume Kubus/Balok & Data" }
+      ],
+      "Kelas 6": [
+        { id: "k6_pec", name: "Kelas 6 • Operasi Pecahan & Desimal" },
+        { id: "k6_ras", name: "Kelas 6 • Rasio, Proporsi & Skala" },
+        { id: "k6_bru", name: "Kelas 6 • Bangun Ruang & Konstruksi" },
+        { id: "k6_pel", name: "Kelas 6 • Analisis Data & Peluang" }
+      ]
+    };
+
+    const BSKAP_TEMPLATES = {
+      k5_bil: [
+        { t: "Mudah", q: "Sebuah gudang logistik menyimpan 245.600 karung beras. Angka 4 pada bilangan tersebut menempati nilai tempat ....", c: "Puluh ribuan", w: ["Ratus ribuan", "Ribuan", "Ratusan"], e: "Pada 245.600, digit 4 berada di posisi kelima dari kanan yaitu puluh ribuan (40.000)." },
+        { t: "Mudah", q: "Hasil dari 125.450 + 74.325 adalah ....", c: "199.775", w: ["199.675", "198.775", "200.775"], e: "125.450 + 74.325 = 199.775." },
+        { t: "Mudah", q: "Urutan bilangan berikut dari yang terkecil hingga terbesar adalah ....", c: "312.450; 312.540; 321.450", w: ["321.450; 312.540; 312.450", "312.540; 312.450; 321.450", "312.450; 321.450; 312.540"], e: "Bandingkan nilai ribuan dan ratusan: 312.450 < 312.540 < 321.450." },
+        { t: "Sedang", q: "Seorang pedagang memiliki 48 kotak pensil. Setiap kotak berisi 25 batang pensil. Jumlah seluruh pensil pedagang tersebut adalah ....", c: "1.200 batang", w: ["1.100 batang", "1.250 batang", "1.020 batang"], e: "48 × 25 = 1.200 batang." },
+        { t: "Sedang", q: "Dinas sosial membagikan 9.600 buku tulis secara merata kepada 24 sekolah dasar. Setiap sekolah menerima ....", c: "400 buku", w: ["350 buku", "450 buku", "40 buku"], e: "9.600 ÷ 24 = 400 buku." },
+        { t: "Sedang", q: "Hasil dari 350.000 - 128.750 + 45.250 adalah ....", c: "266.500", w: ["265.500", "276.500", "256.500"], e: "350.000 - 128.750 = 221.250; lalu 221.250 + 45.250 = 266.500." },
+        { t: "Sedang", q: "Harga 1 paket seragam adalah Rp135.000,00. Jika koperasi sekolah membeli 6 paket seragam, total yang harus dibayar adalah ....", c: "Rp810.000,00", w: ["Rp780.000,00", "Rp830.000,00", "Rp790.000,00"], e: "6 × Rp135.000,00 = Rp810.000,00." },
+        { t: "HOTS Sulit", q: "Sebuah percetakan mencetak 144.000 eksemplar majalah dalam 12 hari secara merata. Jika mesin beroperasi hanya 5 hari, berapa eksemplar yang dihasilkan?", c: "60.000 eksemplar", w: ["48.000 eksemplar", "72.000 eksemplar", "55.000 eksemplar"], e: "Produksi per hari = 144.000 ÷ 12 = 12.000. Dalam 5 hari = 5 × 12.000 = 60.000." },
+        { t: "HOTS Sulit", q: "Raka membawa uang Rp500.000,00. Ia membeli 3 tas seharga Rp115.000,00 per buah dan 4 buku seharga Rp18.500,00 per buah. Sisa uang Raka adalah ....", c: "Rp81.000,00", w: ["Rp91.000,00", "Rp71.000,00", "Rp89.000,00"], e: "Belanja = (3 × 115.000) + (4 × 18.500) = 345.000 + 74.000 = 419.000. Sisa = 500.000 - 419.000 = 81.000." },
+        { t: "HOTS Sulit", q: "Suatu bilangan enam angka disusun dari angka 2, 0, 7, 5, 8, dan 1 tanpa pengulangan. Selisih bilangan terbesar dan terkecil yang dapat dibentuk adalah ....", c: "772.632", w: ["772.532", "769.632", "782.632"], e: "Terbesar = 875.210; Terkecil = 102.578 (angka 0 tidak di depan). Selisih = 875.210 - 102.578 = 772.632." }
+      ],
+      k5_pec: [
+        { t: "Mudah", q: "Bentuk pecahan paling sederhana dari 24/36 adalah ....", c: "2/3", w: ["3/4", "4/6", "1/2"], e: "Pembilang dan penyebut dibagi FPB-nya (12): 24÷12 = 2, 36÷12 = 3." },
+        { t: "Mudah", q: "Bentuk desimal dari pecahan 3/4 adalah ....", c: "0,75", w: ["0,34", "0,65", "0,80"], e: "3/4 = 75/100 = 0,75." },
+        { t: "Mudah", q: "Hasil dari 2/5 + 1/5 adalah ....", c: "3/5", w: ["3/10", "2/10", "4/5"], e: "Penyebut sama (5), tinggal jumlahkan pembilang: 2 + 1 = 3 → 3/5." },
+        { t: "Sedang", q: "Hasil dari 3/4 + 2/3 adalah ....", c: "1 5/12", w: ["5/7", "1 1/12", "1 7/12"], e: "Samakan penyebut menjadi 12: 9/12 + 8/12 = 17/12 = 1 5/12." },
+        { t: "Sedang", q: "Ibu membeli 2,5 kg gula pasir dan digunakan 1,75 kg untuk membuat kue. Sisa gula pasir Ibu sekarang adalah ....", c: "0,75 kg", w: ["0,85 kg", "1,25 kg", "0,65 kg"], e: "2,50 - 1,75 = 0,75 kg." },
+        { t: "Sedang", q: "Dari 40 siswa kelas 5, sebanyak 35% gemar membaca buku cerita. Banyak siswa yang gemar membaca buku cerita adalah ....", c: "14 siswa", w: ["12 siswa", "16 siswa", "18 siswa"], e: "35/100 × 40 = 1.400/100 = 14 siswa." },
+        { t: "Sedang", q: "Panjang pita Ani 2 1/2 meter, sedangkan panjang pita Budi 1 3/4 meter. Jumlah panjang pita mereka berdua adalah ....", c: "4 1/4 meter", w: ["3 3/4 meter", "4 1/2 meter", "3 1/4 meter"], e: "2 2/4 + 1 3/4 = 3 5/4 = 4 1/4 meter." },
+        { t: "HOTS Sulit", q: "Sebuah tangki berisi 24 liter air. Sebanyak 3/8 bagian digunakan menyiram tanaman dan 0,25 bagian digunakan mencuci. Sisa air di dalam tangki adalah ....", c: "9 liter", w: ["6 liter", "12 liter", "15 liter"], e: "Menyiram = 3/8 × 24 = 9 L; Mencuci = 1/4 × 24 = 6 L. Sisa = 24 - (9 + 6) = 9 liter." },
+        { t: "HOTS Sulit", q: "Urutan pecahan 0,65 ; 5/8 ; 60% ; 0,7 dari yang terbesar adalah ....", c: "0,7 ; 0,65 ; 5/8 ; 60%", w: ["0,7 ; 5/8 ; 0,65 ; 60%", "0,65 ; 0,7 ; 5/8 ; 60%", "0,7 ; 0,65 ; 60% ; 5/8"], e: "Ubah ke desimal: 0,70 ; 0,65 ; 5/8 = 0,625 ; 60% = 0,60." },
+        { t: "HOTS Sulit", q: "Harga sebuah buku Rp60.000,00 mendapat diskon 20%. Jika Sinta membayar dengan uang Rp100.000,00, kembalian yang diterima Sinta adalah ....", c: "Rp52.000,00", w: ["Rp48.000,00", "Rp40.000,00", "Rp62.000,00"], e: "Diskon = 20% × 60.000 = 12.000. Harga bayar = 48.000. Kembalian = 100.000 - 48.000 = 52.000." }
+      ],
+      k5_geo: [
+        { t: "Mudah", q: "Kelipatan Persekutuan Terkecil (KPK) dari 6 dan 8 adalah ....", c: "24", w: ["12", "48", "16"], e: "Kelipatan 6: 6, 12, 18, 24; Kelipatan 8: 8, 16, 24. KPK = 24." },
+        { t: "Mudah", q: "Faktor Persekutuan Terbesar (FPB) dari 18 dan 24 adalah ....", c: "6", w: ["3", "12", "9"], e: "Faktor 18: 1,2,3,6,9,18; Faktor 24: 1,2,3,4,6,8,12,24. FPB = 6." },
+        { t: "Mudah", q: "Sebuah persegi panjang memiliki panjang 14 cm dan lebar 9 cm. Luas persegi panjang tersebut adalah ....", c: "126 cm²", w: ["46 cm²", "116 cm²", "136 cm²"], e: "Luas = p × l = 14 × 9 = 126 cm²." },
+        { t: "Sedang", q: "Sebuah segitiga memiliki alas 16 cm dan tinggi 12 cm. Luas segitiga tersebut adalah ....", c: "96 cm²", w: ["192 cm²", "84 cm²", "108 cm²"], e: "Luas segitiga = 1/2 × alas × tinggi = 1/2 × 16 × 12 = 96 cm²." },
+        { t: "Sedang", q: "Lampu merah berkedip setiap 12 detik dan lampu kuning setiap 15 detik. Jika keduanya berkedip bersamaan pada pukul 08.00, keduanya berkedip bersamaan lagi setelah ....", c: "60 detik", w: ["30 detik", "45 detik", "90 detik"], e: "KPK dari 12 dan 15 adalah 60 detik." },
+        { t: "Sedang", q: "Keliling sebuah taman berbentuk persegi adalah 64 meter. Luas taman tersebut adalah ....", c: "256 m²", w: ["128 m²", "196 m²", "512 m²"], e: "Sisi = 64 ÷ 4 = 16 m. Luas = 16 × 16 = 256 m²." },
+        { t: "Sedang", q: "Sebuah jajargenjang memiliki panjang alas 18 cm dan tinggi 11 cm. Luas jajargenjang tersebut adalah ....", c: "198 cm²", w: ["99 cm²", "58 cm²", "188 cm²"], e: "Luas jajargenjang = alas × tinggi = 18 × 11 = 198 cm²." },
+        { t: "HOTS Sulit", q: "Panitia menyiapkan 36 kue bolu dan 48 kue lapis untuk dimasukkan ke dalam kotak dengan isi yang sama banyak. Banyak kue bolu di setiap kotak adalah ....", c: "3 buah", w: ["4 buah", "12 buah", "6 buah"], e: "FPB(36, 48) = 12 kotak. Banyak kue bolu tiap kotak = 36 ÷ 12 = 3 buah." },
+        { t: "HOTS Sulit", q: "Sebuah lahan berbentuk trapesium memiliki sisi sejajar 14 m dan 22 m serta tinggi 10 m. Jika tiap 1 m² ditanami 2 bibit bunga, banyak bibit yang diperlukan adalah ....", c: "360 bibit", w: ["180 bibit", "320 bibit", "440 bibit"], e: "Luas trapesium = 1/2 × (14 + 22) × 10 = 180 m². Bibit = 180 × 2 = 360 bibit." },
+        { t: "HOTS Sulit", q: "Sebuah lantai aula berukuran 12 m × 9 m akan dipasang ubin persegi berukuran 30 cm × 30 cm. Banyak ubin yang dibutuhkan seluruhnya adalah ....", c: "1.200 ubin", w: ["120 ubin", "360 ubin", "1.080 ubin"], e: "Luas aula = 1.200 cm × 900 cm = 1.080.000 cm². Luas 1 ubin = 900 cm². Banyak ubin = 1.080.000 ÷ 900 = 1.200." }
+      ],
+      k5_vol: [
+        { t: "Mudah", q: "Sebuah kubus memiliki panjang rusuk 7 cm. Volume kubus tersebut adalah ....", c: "343 cm³", w: ["49 cm³", "294 cm³", "216 cm³"], e: "Volume kubus = s × s × s = 7 × 7 × 7 = 343 cm³." },
+        { t: "Mudah", q: "Besar sudut siku-siku adalah ....", c: "90°", w: ["45°", "180°", "360°"], e: "Sudut siku-siku memiliki besar tepat 90°." },
+        { t: "Mudah", q: "Data nilai ulangan Budi adalah 80, 90, 80, 70, 100. Nilai yang paling sering muncul (modus) adalah ....", c: "80", w: ["70", "90", "100"], e: "Nilai 80 muncul sebanyak 2 kali (paling banyak)." },
+        { t: "Sedang", q: "Sebuah balok memiliki panjang 15 cm, lebar 8 cm, dan tinggi 6 cm. Volume balok tersebut adalah ....", c: "720 cm³", w: ["620 cm³", "780 cm³", "540 cm³"], e: "Volume balok = 15 × 8 × 6 = 720 cm³." },
+        { t: "Sedang", q: "Jumlah besar ketiga sudut dalam sebuah segitiga selalu sama dengan ....", c: "180°", w: ["90°", "270°", "360°"], e: "Jumlah sudut dalam segitiga adalah 180°." },
+        { t: "Sedang", q: "Sebuah akuarium berbentuk balok berukuran 50 cm × 30 cm × 40 cm diisi air hingga penuh. Volume air dalam akuarium adalah ....", c: "60 liter", w: ["6 liter", "600 liter", "45 liter"], e: "V = 50 × 30 × 40 = 60.000 cm³ = 60 dm³ = 60 liter." },
+        { t: "Sedang", q: "Dari data pengunjung perpustakaan selama 5 hari: Senin 24, Selasa 30, Rabu 26, Kamis 32, Jumat 28 siswa. Rata-rata pengunjung per hari adalah ....", c: "28 siswa", w: ["27 siswa", "29 siswa", "30 siswa"], e: "(24 + 30 + 26 + 32 + 28) ÷ 5 = 140 ÷ 5 = 28 siswa." },
+        { t: "HOTS Sulit", q: "Dua buah kubus masing-masing memiliki panjang rusuk 6 cm dan 8 cm. Selisih volume kedua kubus tersebut adalah ....", c: "296 cm³", w: ["216 cm³", "512 cm³", "196 cm³"], e: "V1 = 8³ = 512 cm³; V2 = 6³ = 216 cm³. Selisih = 512 - 216 = 296 cm³." },
+        { t: "HOTS Sulit", q: "Sebuah bak mandi balok berukuran panjang 100 cm dan lebar 60 cm berisi 300 liter air. Tinggi permukaan air di dalam bak tersebut adalah ....", c: "50 cm", w: ["30 cm", "40 cm", "60 cm"], e: "300 liter = 300.000 cm³. Tinggi = 300.000 ÷ (100 × 60) = 300.000 ÷ 6.000 = 50 cm." },
+        { t: "HOTS Sulit", q: "Rata-rata nilai 4 siswa adalah 82. Setelah ditambah nilai Edo, rata-rata 5 siswa menjadi 84. Nilai ulangan Edo adalah ....", c: "92", w: ["86", "90", "88"], e: "Total 4 siswa = 4 × 82 = 328. Total 5 siswa = 5 × 84 = 420. Nilai Edo = 420 - 328 = 92." }
+      ],
+      k6_pec: [
+        { t: "Mudah", q: "Hasil dari 3/5 × 15 adalah ....", c: "9", w: ["6", "12", "5"], e: "3 × (15 ÷ 5) = 3 × 3 = 9." },
+        { t: "Mudah", q: "Hasil dari 4 ÷ 1/2 adalah ....", c: "8", w: ["2", "4", "6"], e: "4 × 2/1 = 8." },
+        { t: "Mudah", q: "Bentuk pecahan biasa dari 0,375 adalah ....", c: "3/8", w: ["3/5", "5/8", "3/4"], e: "375/1000 disederhanakan dibagi 125 menjadi 3/8." },
+        { t: "Sedang", q: "Hasil dari 2/3 × 3/4 adalah ....", c: "1/2", w: ["5/7", "6/7", "2/4"], e: "(2 × 3)/(3 × 4) = 6/12 = 1/2." },
+        { t: "Sedang", q: "Sebuah tali sepanjang 4 1/2 meter dipotong menjadi beberapa bagian masing-masing 3/4 meter. Banyak potongan tali yang diperoleh adalah ....", c: "6 potong", w: ["5 potong", "7 potong", "8 potong"], e: "9/2 ÷ 3/4 = 9/2 × 4/3 = 36/6 = 6 potong." },
+        { t: "Sedang", q: "Hasil dari 3,6 ÷ 0,4 adalah ....", c: "9", w: ["0,9", "90", "8"], e: "36 ÷ 4 = 9." },
+        { t: "Sedang", q: "Ibu memiliki 3/4 liter minyak goreng dan membeli lagi 1,5 liter. Total minyak goreng Ibu adalah ....", c: "2,25 liter", w: ["1,85 liter", "2,15 liter", "2,50 liter"], e: "0,75 + 1,50 = 2,25 liter." },
+        { t: "HOTS Sulit", q: "Pak Dani memanen 48 kg mangga. Sebanyak 1/3 bagian diberikan kepada tetangga dan 3/8 dari sisanya dijual ke pasar. Sisa mangga Pak Dani sekarang adalah ....", c: "20 kg", w: ["16 kg", "18 kg", "24 kg"], e: "Tetangga = 1/3 × 48 = 16 kg. Sisa awal = 32 kg. Dijual = 3/8 × 32 = 12 kg. Sisa akhir = 32 - 12 = 20 kg." },
+        { t: "HOTS Sulit", q: "Hasil dari (2 1/4 × 0,8) + 3/5 adalah ....", c: "2,4", w: ["2,2", "1,8", "2,6"], e: "2,25 × 0,8 = 1,80; lalu 1,80 + 0,60 = 2,40." },
+        { t: "HOTS Sulit", q: "Sebuah tangki terisi 2/5 bagian. Setelah ditambah 18 liter air, tangki terisi menjadi 7/10 bagian. Kapasitas penuh tangki tersebut adalah ....", c: "60 liter", w: ["50 liter", "70 liter", "80 liter"], e: "Selisih bagian = 7/10 - 4/10 = 3/10 bagian = 18 liter. Kapasitas penuh = 18 × 10/3 = 60 liter." }
+      ],
+      k6_ras: [
+        { t: "Mudah", q: "Perbandingan banyak kelereng Arman dan Beni adalah 3 : 5. Jika kelereng Arman 18 butir, banyak kelereng Beni adalah ....", c: "30 butir", w: ["24 butir", "15 butir", "35 butir"], e: "5/3 × 18 = 30 butir." },
+        { t: "Mudah", q: "Bentuk paling sederhana dari perbandingan 24 : 36 adalah ....", c: "2 : 3", w: ["3 : 4", "4 : 6", "1 : 2"], e: "Bagi kedua bilangan dengan 12 → 2 : 3." },
+        { t: "Mudah", q: "Skala sebuah peta tertulis 1 : 200.000. Artinya 1 cm pada peta mewakili jarak sebenarnya sejauh ....", c: "2 km", w: ["20 km", "200 m", "0,2 km"], e: "200.000 cm = 2.000 m = 2 km." },
+        { t: "Sedang", q: "Jarak dua kota pada peta dengan skala 1 : 500.000 adalah 6 cm. Jarak sebenarnya kedua kota tersebut adalah ....", c: "30 km", w: ["3 km", "300 km", "25 km"], e: "6 × 500.000 cm = 3.000.000 cm = 30 km." },
+        { t: "Sedang", q: "Jumlah umur ayah dan anak adalah 56 tahun. Jika perbandingan umur ayah dan anak 5 : 2, umur anak adalah ....", c: "16 tahun", w: ["14 tahun", "20 tahun", "40 tahun"], e: "2/(5 + 2) × 56 = 2/7 × 56 = 16 tahun." },
+        { t: "Sedang", q: "Untuk membuat 4 loyang kue diperlukan 600 gram tepung. Tepung yang diperlukan untuk membuat 10 loyang kue adalah ....", c: "1.500 gram", w: ["1.200 gram", "1.600 gram", "1.400 gram"], e: "1 loyang = 600 ÷ 4 = 150 g. Untuk 10 loyang = 1.500 gram." },
+        { t: "Sedang", q: "Jarak sebenarnya dua desa adalah 45 km. Jika digambar pada peta berskala 1 : 300.000, jarak pada peta adalah ....", c: "15 cm", w: ["12 cm", "18 cm", "1,5 cm"], e: "4.500.000 cm ÷ 300.000 = 15 cm." },
+        { t: "HOTS Sulit", q: "Selisih uang tabungan Dina dan Rina adalah Rp45.000,00. Jika perbandingan tabungan mereka 7 : 4, jumlah tabungan keduanya adalah ....", c: "Rp165.000,00", w: ["Rp135.000,00", "Rp150.000,00", "Rp180.000,00"], e: "Selisih rasio = 7 - 4 = 3 bagian = 45.000 (1 bagian = 15.000). Jumlah = (7 + 4) × 15.000 = 165.000." },
+        { t: "HOTS Sulit", q: "Sebuah denah gedung digambar dengan skala 1 : 400. Jika ukuran ruang aula pada denah 5 cm × 4 cm, luas sebenarnya aula tersebut adalah ....", c: "320 m²", w: ["80 m²", "160 m²", "640 m²"], e: "Panjang = 5 × 400 cm = 20 m; Lebar = 4 × 400 cm = 16 m. Luas = 20 × 16 = 320 m²." },
+        { t: "HOTS Sulit", q: "Pekerjaan perbaikan pos penjagaan dapat diselesaikan oleh 6 pekerja dalam 12 hari. Jika pekerjaan harus selesai dalam 9 hari, banyak pekerja tambahan yang diperlukan adalah ....", c: "2 pekerja", w: ["3 pekerja", "4 pekerja", "8 pekerja"], e: "Total beban = 6 × 12 = 72 hari-orang. Untuk 9 hari perlu 72 ÷ 9 = 8 pekerja. Tambahan = 8 - 6 = 2 pekerja." }
+      ],
+      k6_bru: [
+        { t: "Mudah", q: "Banyak titik sudut pada bangun ruang kubus adalah ....", c: "8", w: ["6", "12", "4"], e: "Kubus memiliki 8 titik sudut, 12 rusuk, dan 6 sisi." },
+        { t: "Mudah", q: "Bangun ruang yang memiliki alas dan tutup berbentuk lingkaran yang kongruen disebut ....", c: "Tabung", w: ["Kerucut", "Bola", "Prisma segitiga"], e: "Tabung memiliki sisi alas dan tutup berbentuk lingkaran." },
+        { t: "Mudah", q: "Banyak rusuk pada prisma segitiga adalah ....", c: "9", w: ["6", "8", "12"], e: "Prisma segitiga memiliki 3 × 3 = 9 rusuk." },
+        { t: "Sedang", q: "Sebuah prisma segitiga memiliki luas alas 28 cm² dan tinggi prisma 15 cm. Volume prisma tersebut adalah ....", c: "420 cm³", w: ["210 cm³", "380 cm³", "450 cm³"], e: "Volume prisma = luas alas × tinggi = 28 × 15 = 420 cm³." },
+        { t: "Sedang", q: "Luas permukaan sebuah kubus dengan panjang rusuk 9 cm adalah ....", c: "486 cm²", w: ["729 cm²", "324 cm²", "540 cm²"], e: "Luas permukaan kubus = 6 × s² = 6 × 81 = 486 cm²." },
+        { t: "Sedang", q: "Sebuah tabung memiliki jari-jari alas 7 cm dan tinggi 10 cm (π = 22/7). Volume tabung tersebut adalah ....", c: "1.540 cm³", w: ["440 cm³", "770 cm³", "1.440 cm³"], e: "V = 22/7 × 7 × 7 × 10 = 154 × 10 = 1.540 cm³." },
+        { t: "Sedang", q: "Jaring-jaring yang terdiri atas 1 persegi dan 4 segitiga sama kaki dapat membentuk bangun ruang ....", c: "Limas segiempat", w: ["Prisma segitiga", "Balok", "Kerucut"], e: "Alas persegi dengan 4 sisi tegak segitiga membentuk limas segiempat." },
+        { t: "HOTS Sulit", q: "Sebuah gabungan bangun terdiri atas kubus berusuk 6 cm yang berada tepat di atas balok berukuran 10 cm × 6 cm × 5 cm. Volume total bangun gabungan tersebut adalah ....", c: "516 cm³", w: ["300 cm³", "456 cm³", "540 cm³"], e: "V kubus = 6³ = 216 cm³; V balok = 10 × 6 × 5 = 300 cm³. Total = 516 cm³." },
+        { t: "HOTS Sulit", q: "Kawat sepanjang 1,5 meter akan digunakan membuat kerangka sebuah balok berukuran 14 cm × 10 cm × 8 cm. Sisa kawat yang tidak terpakai adalah ....", c: "22 cm", w: ["18 cm", "32 cm", "12 cm"], e: "Panjang kerangka = 4 × (14 + 10 + 8) = 4 × 32 = 128 cm. Sisa = 150 - 128 = 22 cm." },
+        { t: "HOTS Sulit", q: "Sebuah drum berbentuk tabung berjari-jari 14 cm dan tinggi 50 cm berisi penuh air. Air tersebut dipindahkan ke botol-botol kecil berkapasitas 770 ml (π = 22/7). Banyak botol yang terisi penuh adalah ....", c: "40 botol", w: ["30 botol", "35 botol", "45 botol"], e: "V drum = 22/7 × 14 × 14 × 50 = 30.800 cm³ = 30.800 ml. Banyak botol = 30.800 ÷ 770 = 40 botol." }
+      ],
+      k6_pel: [
+        { t: "Mudah", q: "Dalam pelemparan sebuah dadu bermata 6 satu kali, banyak seluruh kemungkinan hasil yang muncul (ruang sampel) adalah ....", c: "6", w: ["2", "4", "12"], e: "Mata dadu terdiri atas 1, 2, 3, 4, 5, dan 6 (ada 6 kemungkinan)." },
+        { t: "Mudah", q: "Di dalam kantong terdapat 5 bola merah, 3 bola biru, dan 2 bola kuning. Jika diambil 1 bola secara acak, warna bola yang peluang terambilnya paling besar adalah ....", c: "Merah", w: ["Biru", "Kuning", "Semua sama"], e: "Bola merah berjumlah paling banyak (5 dari 10 bola)." },
+        { t: "Mudah", q: "Median dari data terurut: 65, 70, 75, 80, 85, 90, 95 adalah ....", c: "80", w: ["75", "85", "78"], e: "Data ganjil (7 data), nilai tengah urutan ke-4 adalah 80." },
+        { t: "Sedang", q: "Sebuah dadu bermata 6 dilempar satu kali. Peluang munculnya mata dadu bilangan prima adalah ....", c: "3/6", w: ["2/6", "4/6", "1/6"], e: "Bilangan prima pada dadu adalah 2, 3, dan 5 (3 kejadian dari 6), sehingga peluangnya 3/6." },
+        { t: "Sedang", q: "Dari 20 kartu bernomor 1 sampai 20, diambil satu kartu secara acak. Peluang terambil kartu bernomor kelipatan 4 adalah ....", c: "5/20", w: ["4/20", "6/20", "2/20"], e: "Kelipatan 4 antara 1–20: 4, 8, 12, 16, 20 (ada 5 kartu) → 5/20." },
+        { t: "Sedang", q: "Diagram lingkaran menunjukkan hobi 60 siswa: Olahraga 40%, Membaca 25%, Musik 20%, dan sisanya Melukis. Banyak siswa yang hobi Melukis adalah ....", c: "9 siswa", w: ["12 siswa", "15 siswa", "6 siswa"], e: "Persentase Melukis = 100% - (40% + 25% + 20%) = 15%. Jumlah = 15% × 60 = 9 siswa." },
+        { t: "Sedang", q: "Sebuah kotak berisi 4 kelereng putih dan 6 kelereng hitam. Peluang terambilnya kelereng putih pada pengambilan pertama adalah ....", c: "4/10", w: ["6/10", "4/6", "1/4"], e: "Jumlah kelereng = 10, kelereng putih = 4 → peluang = 4/10." },
+        { t: "HOTS Sulit", q: "Dua buah uang logam dilempar bersamaan satu kali. Peluang munculnya minimal satu sisi Angka adalah ....", c: "3/4", w: ["1/4", "2/4", "4/4"], e: "Ruang sampel: (A,A), (A,G), (G,A), (G,G). Yang memiliki minimal satu Angka ada 3 → 3/4." },
+        { t: "HOTS Sulit", q: "Nilai 6 siswa adalah 75, 80, 85, 70, 90, dan x. Jika rata-rata keenam nilai tersebut adalah 80, nilai x adalah ....", c: "80", w: ["75", "85", "90"], e: "Total = 6 × 80 = 480. Jumlah 5 nilai = 400. Nilai x = 480 - 400 = 80." },
+        { t: "HOTS Sulit", q: "Dalam sebuah undian berhadiah terdapat 12 kupon merah, 8 kupon biru, dan beberapa kupon hijau. Jika peluang terambil kupon biru adalah 1/4, banyak kupon hijau adalah ....", c: "12 kupon", w: ["8 kupon", "10 kupon", "16 kupon"], e: "8 / Total = 1/4 → Total kupon = 32. Kupon hijau = 32 - (12 + 8) = 12 kupon." }
+      ]
+    };
+
+    function buildModeDeck(topicId, mode) {
+      const base = BSKAP_TEMPLATES[topicId] || BSKAP_TEMPLATES.k5_bil;
+      const modeShift = mode === "penugasan" ? 1 : mode === "multiplayer" ? 2 : 0;
+
+      return base.map((item, idx) => {
+        let qText = item.q;
+        let correctAns = item.c;
+        let wrongOpts = [...item.w];
+        let explainText = item.e;
+
+        if (modeShift > 0 && idx % 2 === 0) {
+          qText = qText.replace("Gudang logistik", "Pos perbekalan");
+        }
+
+        const pool = [
+          { text: correctAns, isCorrect: true },
+          { text: wrongOpts[0], isCorrect: false },
+          { text: wrongOpts[1], isCorrect: false },
+          { text: wrongOpts[2], isCorrect: false }
+        ];
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+
+        return {
+          no: idx + 1,
+          tingkatan: item.t,
+          q: qText,
+          opts: pool.map((p) => p.text),
+          ans: pool.findIndex((p) => p.isCorrect),
+          explain: explainText
+        };
+      });
+    }
+
+    const DB = {
+      students: JSON.parse(localStorage.getItem("bn_l3_students") || "[]"),
+      teachers: JSON.parse(localStorage.getItem("bn_l3_teachers") || "[]"),
+      multiLogs: JSON.parse(localStorage.getItem("bn_l3_multi") || "[]")
+    };
+    function saveDB() {
+      localStorage.setItem("bn_l3_students", JSON.stringify(DB.students));
+      localStorage.setItem("bn_l3_teachers", JSON.stringify(DB.teachers));
+      localStorage.setItem("bn_l3_multi", JSON.stringify(DB.multiLogs));
+    }
+
+    let selectedGender = "Putra";
+    let currentStudent = null;
+    let currentTeacher = null;
+    let game = { mode: "mandiri", topicId: null, deck: [], qIdx: 0, s1: 0, s2: 0, correct: 0, mistakes: [], answered: false, timer: null };
+
+    const COPYRIGHT_FOOTER = "Buatan Gunawan, S.Pd • SDN Ampera, Kec. Cibogo";
+
+    function syncHeaderAvatar() {
+      const imgEl = document.getElementById("headerAvatarImg");
+      const infoEl = document.getElementById("headerAvatarInfo");
+      if (currentStudent) {
+        const av = VISUALS[currentStudent.gender].find((x) => x.level === currentStudent.selectedLevel) || VISUALS[currentStudent.gender][0];
+        imgEl.src = av.img;
+        infoEl.textContent = `🎭 Pilih Avatar • ${currentStudent.name} (${av.name})`;
+      } else {
+        const av = VISUALS[selectedGender][0];
+        imgEl.src = av.img;
+        infoEl.textContent = `🎭 Pilih Avatar • ${av.name}`;
+      }
+    }
+
+    function openAvatarPage() {
+      playSound("right");
+      clearInterval(game.timer);
+      document.getElementById("battleScreen").classList.remove("show");
+      document.getElementById("resultSection").classList.add("hide");
+
+      if (!currentStudent) {
+        document.getElementById("authSection").classList.remove("hide");
+        switchTab("siswaReg");
+        showAuthMsg("Silakan daftar atau login akun siswa untuk memilih dan menyimpan avatar pejuang.", true);
+        return;
+      }
+
+      document.getElementById("authSection").classList.add("hide");
+      document.getElementById("teacherHome").classList.add("hide");
+      document.getElementById("studentLobby").classList.remove("hide");
+      document.getElementById("studentTopicPage").classList.add("hide");
+      document.getElementById("studentAvatarPage").classList.remove("hide");
+      renderAvatarPage();
+    }
+
+    function backToTopicPage() {
+      playSound("right");
+      document.getElementById("studentAvatarPage").classList.add("hide");
+      document.getElementById("studentTopicPage").classList.remove("hide");
+      renderStudentHome();
+    }
+
+    function renderAvatarPage() {
+      const avActive = VISUALS[currentStudent.gender].find((x) => x.level === currentStudent.selectedLevel) || VISUALS[currentStudent.gender][0];
+      document.getElementById("avPageIdentity").textContent = `Nama: ${currentStudent.name} • Kelas: ${currentStudent.grade} • Avatar Aktif: ${avActive.name} (${avActive.fortress})`;
+
+      const list = VISUALS[currentStudent.gender];
+      const wrap = document.getElementById("studentAvatars");
+      wrap.innerHTML = "";
+      list.forEach((av) => {
+        const unlocked = currentStudent.unlockedLevel >= av.level;
+        const selected = currentStudent.selectedLevel === av.level;
+        const card = document.createElement("div");
+        card.className = `avatar-card ${!unlocked ? "locked-dark" : selected ? "unlocked selected" : "unlocked"}`;
+        card.innerHTML = `
+          <div class="img-frame"><img src="${av.img}" alt="${av.name}" /></div>
+          <div class="av-title">${av.name}</div>
+          <div class="av-sub">${av.fortress}</div>
+          <div class="av-sub">${!unlocked ? "Terkunci (Tuntaskan Topik untuk Lv. " + av.level + ")" : selected ? "✓ Sedang Dipakai" : "Terbuka • Klik untuk Memakai"}</div>
+        `;
+        if (unlocked) {
+          card.onclick = () => {
+            playSound("right");
+            currentStudent.selectedLevel = av.level;
+            saveDB();
+            syncHeaderAvatar();
+            renderAvatarPage();
+          };
+        }
+        wrap.appendChild(card);
+      });
+    }
+
+    function downloadReceipt(filename, lines) {
+      const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function showAuthMsg(msg, ok = true) {
+      const box = document.getElementById("authMsg");
+      box.className = `msg-box show ${ok ? "msg-ok" : "msg-err"}`;
+      box.textContent = msg;
+    }
+
+    function switchTab(tab) {
+      playSound("right");
+      ["siswaLogin", "siswaReg", "guruLogin", "guruReg"].forEach((t) => {
+        const cap = t[0].toUpperCase() + t.slice(1);
+        document.getElementById("tab" + cap).classList.toggle("active", t === tab);
+        document.getElementById("form" + cap).classList.toggle("hide", t !== tab);
+      });
+      document.getElementById("authMsg").className = "msg-box";
+    }
+
+    function chooseGender(g) {
+      playSound("right");
+      selectedGender = g;
+      document.getElementById("regPutra").classList.toggle("active", g === "Putra");
+      document.getElementById("regPutri").classList.toggle("active", g === "Putri");
+      updatePreview();
+      syncHeaderAvatar();
+    }
+
+    function updatePreview() {
+      const av = VISUALS[selectedGender][0];
+      document.getElementById("previewImg").src = av.img;
+      document.getElementById("previewLabel").textContent = `${av.name} • ${av.fortress}`;
+    }
+
+    function registerStudent() {
+      const name = document.getElementById("sRegName").value.trim();
+      const grade = document.getElementById("sRegClass").value;
+      const nisn = document.getElementById("sRegNisn").value.trim();
+      const absen = document.getElementById("sRegAbsen").value.trim();
+      const username = document.getElementById("sRegUser").value.trim().toLowerCase();
+      const pass = document.getElementById("sRegPass").value;
+      if (!name || !absen || !username || !pass) { playSound("wrong"); return showAuthMsg("Lengkapi semua kolom wajib (*).", false); }
+      if (!/^\d{10}$/.test(nisn)) { playSound("wrong"); return showAuthMsg("NISN harus tepat 10 digit angka.", false); }
+      if (DB.students.some((s) => s.username === username || s.nisn === nisn)) { playSound("wrong"); return showAuthMsg("Username atau NISN sudah terdaftar.", false); }
+
+      playSound("right");
+      const acc = { name, grade, nisn, absen, username, pass, gender: selectedGender, unlockedLevel: 1, selectedLevel: 1, completedTopics: [] };
+      DB.students.push(acc); saveDB();
+      downloadReceipt(`Kartu-Akun-Siswa-${username}.txt`, [
+        "=== KARTU AKUN SISWA ===", `Nama: ${name}`, `NISN: ${nisn}`, `Kelas: ${grade}`, `Absen: ${absen}`, `Username: ${username}`, `Password: ${pass}`, COPYRIGHT_FOOTER
+      ]);
+      openStudentHome(acc);
+    }
+
+    function loginStudent() {
+      const u = document.getElementById("sLoginUser").value.trim().toLowerCase();
+      const p = document.getElementById("sLoginPass").value;
+      const found = DB.students.find((s) => s.username === u && s.pass === p);
+      if (!found) { playSound("wrong"); return showAuthMsg("Username atau password siswa belum sesuai.", false); }
+      playSound("right");
+      openStudentHome(found);
+    }
+
+    function openStudentHome(acc) {
+      currentStudent = acc;
+      document.getElementById("p1Input").value = acc.name;
+      document.getElementById("authSection").classList.add("hide");
+      document.getElementById("teacherHome").classList.add("hide");
+      document.getElementById("studentLobby").classList.remove("hide");
+      document.getElementById("studentAvatarPage").classList.add("hide");
+      document.getElementById("studentTopicPage").classList.remove("hide");
+      document.getElementById("battleScreen").classList.remove("show");
+      document.getElementById("resultSection").classList.add("hide");
+      syncHeaderAvatar();
+      renderStudentHome();
+    }
+
+    function downloadCurrentStudentCard() {
+      if (!currentStudent) return;
+      playSound("right");
+      downloadReceipt(`Kartu-Akun-Siswa-${currentStudent.username}.txt`, [
+        "=== KARTU AKUN SISWA ===", `Nama: ${currentStudent.name}`, `NISN: ${currentStudent.nisn}`, `Username: ${currentStudent.username}`, `Password: ${currentStudent.pass}`, COPYRIGHT_FOOTER
+      ]);
+    }
+
+    function getTopicsList() {
+      const list = [...TOPICS_BY_GRADE["Kelas 5"]];
+      const k6Open = currentStudent.grade === "Kelas 6" || TOPICS_BY_GRADE["Kelas 5"].some((t) => currentStudent.completedTopics.includes(t.id));
+      TOPICS_BY_GRADE["Kelas 6"].forEach((t) => list.push({ ...t, locked: !k6Open }));
+      return list;
+    }
+
+    function renderStudentHome() {
+      const avActive = VISUALS[currentStudent.gender].find((x) => x.level === currentStudent.selectedLevel) || VISUALS[currentStudent.gender][0];
+      document.getElementById("sTitle").textContent = `${currentStudent.name} (Absen ${currentStudent.absen})`;
+      document.getElementById("sMeta").textContent = `NISN: ${currentStudent.nisn} • Avatar Aktif: ${avActive.name} • Gender: ${currentStudent.gender}`;
+      document.getElementById("sBadgeClass").textContent = currentStudent.grade;
+      document.getElementById("sBadgeLevel").textContent = `Level: ${currentStudent.unlockedLevel}/4`;
+    }
+
+    function openMode(mode) {
+      playSound("right");
+      clearInterval(game.timer);
+      game.mode = mode;
+      game.topicId = null;
+      document.getElementById("resultSection").classList.add("hide");
+      document.getElementById("multiSetup").classList.toggle("hide", mode !== "multiplayer");
+
+      const titles = {
+        mandiri: "Pilih Topik • 1. Latihan Mandiri",
+        penugasan: "Pilih Topik • 2. Penugasan Guru",
+        multiplayer: "Pilih Topik • 3. Rebut Benteng (Multiplayer)"
+      };
+      document.getElementById("pickerTitle").textContent = titles[mode];
+      document.getElementById("topicPickerPanel").classList.remove("hide");
+      renderTopics();
+    }
+
+    function closeTopicPicker() {
+      playSound("right");
+      document.getElementById("topicPickerPanel").classList.add("hide");
+    }
+
+    function renderTopics() {
+      const wrap = document.getElementById("topicChips");
+      wrap.innerHTML = "";
+      getTopicsList().forEach((t) => {
+        const done = currentStudent.completedTopics.includes(t.id);
+        const btn = document.createElement("button");
+        btn.className = `topic-pill ${done ? "topic-blue" : "topic-red"} ${game.topicId === t.id ? "active-pick" : ""} ${t.locked ? "locked-topic" : ""}`;
+        btn.textContent = t.locked ? `${t.name} (Tuntaskan Topik Kls 5)` : `${t.name} ${done ? "(Tuntas)" : "(Belum)"}`;
+        if (!t.locked) btn.onclick = () => startCountdown(t.id);
+        wrap.appendChild(btn);
+      });
+    }
+
+    function startCountdown(topicId) {
+      playSound("right");
+      clearInterval(game.timer);
+      game.topicId = topicId;
+
+      const deck = buildModeDeck(topicId, game.mode);
+      if (game.mode === "multiplayer") {
+        for (let i = deck.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [deck[i], deck[j]] = [deck[j], deck[i]];
+        }
+      }
+      game.deck = deck;
+      game.qIdx = 0; game.s1 = 0; game.s2 = 0; game.correct = 0; game.mistakes = [];
+
+      document.getElementById("resultSection").classList.add("hide");
+      document.getElementById("battleScreen").classList.remove("show");
+
+      const box = document.getElementById("countdownBox");
+      const numEl = document.getElementById("countdownNum");
+      const subEl = document.getElementById("countdownSub");
+      box.classList.add("show");
+
+      let n = 3;
+      subEl.textContent = "BERSIAP MEMASUKI ANTARMUKA SOAL...";
+      numEl.textContent = String(n);
+      playSound("wrong");
+
+      game.timer = setInterval(() => {
+        n -= 1;
+        if (n >= 1) {
+          numEl.textContent = String(n);
+          playSound("wrong");
+        } else if (n === 0) {
+          numEl.textContent = "MULAI!";
+          subEl.textContent = "MEMBUKA SOAL...";
+          playSound("right");
+        } else {
+          clearInterval(game.timer);
+          box.classList.remove("show");
+          document.getElementById("studentLobby").classList.add("hide");
+          document.getElementById("battleScreen").classList.add("show");
+          renderQuestion();
+        }
+      }, 750);
+    }
+
+    function exitBattleToLobby() {
+      playSound("right");
+      clearInterval(game.timer);
+      document.getElementById("battleScreen").classList.remove("show");
+      document.getElementById("studentLobby").classList.remove("hide");
+      document.getElementById("studentAvatarPage").classList.add("hide");
+      document.getElementById("studentTopicPage").classList.remove("hide");
+    }
+
+    function applyQuestionAnimation(tingkatan) {
+      const wrap = document.getElementById("qAvatarAnimWrap");
+      const label = document.getElementById("qAnimLabel");
+      wrap.classList.remove("av-anim-mudah", "av-anim-sedang", "av-anim-hots", "av-anim-benar", "av-anim-salah");
+      void wrap.offsetWidth;
+
+      if (tingkatan === "Mudah") {
+        wrap.classList.add("av-anim-mudah");
+        label.textContent = "Animasi Siaga (Pemahaman Dasar)";
+      } else if (tingkatan === "Sedang") {
+        wrap.classList.add("av-anim-sedang");
+        label.textContent = "Animasi Taktik (Aplikasi)";
+      } else {
+        wrap.classList.add("av-anim-hots");
+        label.textContent = "Animasi Fokus (Penalaran HOTS)";
+      }
+    }
+
+    function renderQuestion() {
+      if (game.qIdx >= game.deck.length) {
+        document.getElementById("battleScreen").classList.remove("show");
+        document.getElementById("studentLobby").classList.remove("hide");
+        document.getElementById("studentAvatarPage").classList.add("hide");
+        document.getElementById("studentTopicPage").classList.remove("hide");
+        showResult();
+        return;
+      }
+
+      game.answered = false;
+      const av = VISUALS[currentStudent.gender].find((x) => x.level === currentStudent.selectedLevel) || VISUALS[currentStudent.gender][0];
+      document.getElementById("qAvatarImg").src = av.img;
+      document.getElementById("qAvatarName").textContent = `${av.name} • ${av.fortress}`;
+
+      const topicObj = Object.values(TOPICS_BY_GRADE).flat().find((x) => x.id === game.topicId);
+      const item = game.deck[game.qIdx];
+
+      const modeLabels = {
+        mandiri: "Mode: Latihan Mandiri",
+        penugasan: "Mode: Penugasan Guru",
+        multiplayer: "Mode: Rebut Benteng (Multiplayer)"
+      };
+
+      document.getElementById("pillTopic").textContent = topicObj ? topicObj.name : game.topicId;
+      document.getElementById("pillNo").textContent = `Soal ${game.qIdx + 1} / ${game.deck.length}`;
+      document.getElementById("pillP1").textContent = `Nilai ${document.getElementById("p1Input").value || currentStudent.name}: ${game.s1}`;
+
+      const p2Pill = document.getElementById("pillP2");
+      if (game.mode === "multiplayer") {
+        p2Pill.classList.remove("hide");
+        p2Pill.textContent = `Nilai ${document.getElementById("p2Input").value || "Pengguna 2"}: ${game.s2}`;
+      } else {
+        p2Pill.classList.add("hide");
+      }
+
+      document.getElementById("qModeOutside").textContent = modeLabels[game.mode];
+      document.getElementById("qLevelBadge").textContent = `Tingkat: ${item.tingkatan}`;
+      document.getElementById("qFeedbackNote").textContent = "Sekali jawab per soal";
+
+      document.getElementById("qText").textContent = item.q;
+      applyQuestionAnimation(item.tingkatan);
+
+      const opts = document.getElementById("qOpts");
+      opts.innerHTML = "";
+      item.opts.forEach((opt, idx) => {
+        const b = document.createElement("button");
+        b.className = "opt-btn";
+        b.textContent = `${String.fromCharCode(65 + idx)}. ${opt}`;
+        b.onclick = () => answerOnce(idx === item.ans, item);
+        opts.appendChild(b);
+      });
+    }
+
+    function answerOnce(isRight, item) {
+      if (game.answered) return;
+      game.answered = true;
+      document.querySelectorAll("#qOpts .opt-btn").forEach((b) => (b.disabled = true));
+
+      const wrap = document.getElementById("qAvatarAnimWrap");
+      const label = document.getElementById("qAnimLabel");
+      wrap.classList.remove("av-anim-mudah", "av-anim-sedang", "av-anim-hots", "av-anim-benar", "av-anim-salah");
+      void wrap.offsetWidth;
+
+      if (isRight) {
+        playSound("right");
+        game.correct += 1;
+        game.s1 += 10;
+        wrap.classList.add("av-anim-benar");
+        label.textContent = "Animasi Sorak Merdeka!";
+        document.getElementById("qFeedbackNote").textContent = "Benar (+10)! Menyiapkan soal berikutnya...";
+      } else {
+        playSound("wrong");
+        if (game.mode === "multiplayer") game.s2 += 10;
+        game.mistakes.push({ no: game.qIdx + 1, q: item.q, correctOpt: item.opts[item.ans], explain: item.explain });
+        wrap.classList.add("av-anim-salah");
+        label.textContent = "Animasi Terkena Tembakan!";
+        document.getElementById("qFeedbackNote").textContent = "Belum tepat! Lanjut ke soal berikutnya...";
+      }
+
+      game.qIdx += 1;
+      setTimeout(renderQuestion, 750);
+    }
+
+    function showResult() {
+      const total = game.deck.length;
+      const topicObj = Object.values(TOPICS_BY_GRADE).flat().find((x) => x.id === game.topicId);
+      const topicName = topicObj ? topicObj.name : game.topicId;
+
+      if (game.correct === total && !currentStudent.completedTopics.includes(game.topicId)) {
+        currentStudent.completedTopics.push(game.topicId);
+        if (currentStudent.unlockedLevel < 4) {
+          currentStudent.unlockedLevel += 1;
+          currentStudent.selectedLevel = currentStudent.unlockedLevel;
+        }
+        saveDB();
+        syncHeaderAvatar();
+        renderStudentHome();
+        renderTopics();
+      }
+
+      const sheetUrl = localStorage.getItem("bn_l3_sheet_url");
+      if (game.mode === "penugasan" && sheetUrl) {
+        fetch(sheetUrl, {
+          method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            type: "penugasan", nisn: currentStudent.nisn, name: currentStudent.name,
+            grade: currentStudent.grade, absen: currentStudent.absen, topic: topicName,
+            correct: `${game.correct}/${total}`, score: game.s1
+          })
+        }).catch(() => {});
+      }
+
+      if (game.mode === "multiplayer") {
+        const u1 = document.getElementById("p1Input").value.trim() || currentStudent.name;
+        const u2 = document.getElementById("p2Input").value.trim() || "Pengguna 2";
+        const winner = game.s1 > game.s2 ? u1 : game.s2 > game.s1 ? u2 : "Seri";
+        const mEntry = { player1: u1, player2: u2, score1: game.s1, score2: game.s2, winner, topic: topicName };
+        DB.multiLogs.unshift(mEntry);
+        saveDB();
+        if (sheetUrl) {
+          fetch(sheetUrl, {
+            method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ type: "multiplayer", ...mEntry })
+          }).catch(() => {});
+        }
+      }
+
+      const box = document.getElementById("resultSection");
+      box.classList.remove("hide");
+      const wrongList = game.mistakes.length === 0
+        ? `<div class="sub" style="color:#a7f3d0;">Semua 10 soal terjawab benar!</div>`
+        : game.mistakes.map((m) => `<div class="review-item"><strong>Soal No. ${m.no}:</strong> ${m.q}<br/><span style="color:var(--gold-light);">Jawaban Benar: ${m.correctOpt} — Pembahasan: ${m.explain}</span></div>`).join("");
+
+      box.innerHTML = `
+        <h4 style="color:var(--gold-light); font-size:16px; margin-bottom:6px;">Selesai 10 Soal — Nilai: ${game.s1} (${game.correct}/${total} Benar)</h4>
+        <div style="margin-top:6px;"><strong style="color:var(--gold-light);">Pembahasan Bagian yang Salah:</strong></div>
+        ${wrongList}
+        <button class="btn-gold" style="margin-top:12px;" onclick="startCountdown(game.topicId)">Ulangi Topik Ini</button>
+      `;
+    }
+
+    function registerTeacher() {
+      const name = document.getElementById("gRegName").value.trim();
+      const nip = document.getElementById("gRegNip").value.trim();
+      const hp = document.getElementById("gRegHp").value.trim();
+      const email = document.getElementById("gRegEmail").value.trim().toLowerCase();
+      const recovery = document.getElementById("gRegRecovery").value.trim().toLowerCase();
+      const pass = document.getElementById("gRegPass").value;
+      if (!name || !hp || !email || !recovery || !pass) { playSound("wrong"); return showAuthMsg("Lengkapi seluruh identitas guru.", false); }
+      if (!/^\d{18}$/.test(nip)) { playSound("wrong"); return showAuthMsg("NIP harus tepat 18 digit angka.", false); }
+
+      playSound("right");
+      const tAcc = { name, nip, hp, email, recovery, pass };
+      DB.teachers.push(tAcc); saveDB();
+      downloadReceipt(`Kartu-Akun-Guru-${nip}.txt`, [
+        "=== KARTU AKUN GURU ===", `Nama: ${name}`, `NIP: ${nip}`, `HP: ${hp}`, `Email: ${email}`, `Pemulihan: ${recovery}`, `Password: ${pass}`, COPYRIGHT_FOOTER
+      ]);
+      showAuthMsg("Akun guru terdaftar & kartu akun otomatis diunduh. Silakan login.", true);
+      switchTab("guruLogin");
+      document.getElementById("gLoginEmail").value = email;
+    }
+
+    function recoverPassword() {
+      const email = document.getElementById("gLoginEmail").value.trim().toLowerCase();
+      const found = DB.teachers.find((t) => t.email === email);
+      if (!found) { playSound("wrong"); return showAuthMsg("Masukkan email guru terdaftar terlebih dahulu.", false); }
+      playSound("right");
+      showAuthMsg(`Pemulihan dikirim ke ${found.recovery}. Password: "${found.pass}".`, true);
+    }
+
+    function loginTeacher() {
+      const email = document.getElementById("gLoginEmail").value.trim().toLowerCase();
+      const pass = document.getElementById("gLoginPass").value;
+      const found = DB.teachers.find((t) => t.email === email && t.pass === pass);
+      if (!found) { playSound("wrong"); return showAuthMsg("Email atau password guru tidak sesuai.", false); }
+      playSound("right");
+      currentTeacher = found;
+      document.getElementById("authSection").classList.add("hide");
+      document.getElementById("studentLobby").classList.add("hide");
+      document.getElementById("teacherHome").classList.remove("hide");
+      document.getElementById("tTitle").textContent = `Ruang Kerja Guru: ${found.name}`;
+      document.getElementById("tMeta").textContent = `NIP: ${found.nip} • Email: ${found.email}`;
+      document.getElementById("tSheetUrl").value = localStorage.getItem("bn_l3_sheet_url") || "";
+      document.getElementById("tAppsScriptArea").value = getAppsScriptCode();
+      renderTeacherData();
+    }
+
+    function downloadCurrentTeacherCard() {
+      if (!currentTeacher) return;
+      playSound("right");
+      downloadReceipt(`Kartu-Akun-Guru-${currentTeacher.nip}.txt`, [
+        "=== KARTU AKUN GURU ===", `Nama: ${currentTeacher.name}`, `NIP: ${currentTeacher.nip}`, `Email: ${currentTeacher.email}`, `Password: ${currentTeacher.pass}`, COPYRIGHT_FOOTER
+      ]);
+    }
+
+    function switchTeacherView(view) {
+      playSound("right");
+      document.getElementById("tTabScript").classList.toggle("active", view === "script");
+      document.getElementById("tTabAnalysis").classList.toggle("active", view === "analysis");
+      document.getElementById("teacherViewScript").classList.toggle("hide", view !== "script");
+      document.getElementById("teacherViewAnalysis").classList.toggle("hide", view !== "analysis");
+      renderTeacherData();
+    }
+
+    function saveTeacherUrl() {
+      playSound("right");
+      localStorage.setItem("bn_l3_sheet_url", document.getElementById("tSheetUrl").value.trim());
+      alert("URL Sheet tersimpan.");
+    }
+
+    function copyTeacherScript() {
+      playSound("right");
+      const ta = document.getElementById("tAppsScriptArea");
+      ta.select(); document.execCommand("copy");
+      alert("Kode Apps Script disalin.");
+    }
+
+    function getAppsScriptCode() {
+      return `function doPost(e) {
+  if (!e || !e.postData || !e.postData.contents) {
+    return ContentService.createTextOutput("Tidak ada data POST");
+  }
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var data = JSON.parse(e.postData.contents);
+  if (data.type === "mandiri") return ContentService.createTextOutput("Mandiri tidak dicatat");
+  if (data.type === "multiplayer") {
+    var shM = ss.getSheetByName("Rekap_Multiplayer");
+    if (!shM) { shM = ss.insertSheet("Rekap_Multiplayer"); shM.appendRow(["Waktu","Pengguna 1","Pengguna 2","Nilai 1","Nilai 2","Pemenang","Topik"]); }
+    shM.appendRow([new Date(), data.player1, data.player2, data.score1, data.score2, data.winner, data.topic]);
+    return ContentService.createTextOutput("OK");
+  }
+  var cleanT = (data.topic || "Umum").replace(/[^a-zA-Z0-9 _-]/g, "").substring(0, 24);
+  var shT = ss.getSheetByName("Penugasan_" + cleanT);
+  if (!shT) { shT = ss.insertSheet("Penugasan_" + cleanT); shT.appendRow(["Waktu","NISN","Nama","Kelas","Absen","Topik","Benar","Nilai"]); }
+  shT.appendRow([new Date(), data.nisn, data.name, data.grade, data.absen, data.topic, data.correct, data.score]);
+  var shA = ss.getSheetByName("Rekap_Analisis_Topik");
+  if (!shA) { shA = ss.insertSheet("Rekap_Analisis_Topik"); shA.appendRow(["Waktu","Topik","NISN","Nama","Kelas","Nilai"]); }
+  shA.appendRow([new Date(), data.topic, data.nisn, data.name, data.grade, data.score]);
+  return ContentService.createTextOutput("OK");
+}
+function doGet() { return ContentService.createTextOutput("Apps Script Benteng Numerasi Aktif"); }`;
+    }
+
+    function renderTeacherData() {
+      const allT = Object.values(TOPICS_BY_GRADE).flat();
+      document.getElementById("tAnalysisBody").innerHTML = DB.students.length === 0
+        ? `<tr><td colspan="5">Belum ada akun siswa terdaftar.</td></tr>`
+        : DB.students.map((s) => {
+            const done = allT.filter((t) => (s.completedTopics || []).includes(t.id)).map((t) => t.name);
+            const left = allT.filter((t) => !(s.completedTopics || []).includes(t.id)).map((t) => t.name);
+            return `<tr><td>${s.name}</td><td>${s.nisn}</td><td>${s.grade}</td><td>${done.join(", ") || "-"}</td><td>${left.join(", ") || "Semua Tuntas"}</td></tr>`;
+          }).join("");
+
+      document.getElementById("tMultiBody").innerHTML = DB.multiLogs.length === 0
+        ? `<tr><td colspan="6">Belum ada rekap multiplayer.</td></tr>`
+        : DB.multiLogs.map((r) => `<tr><td>${r.player1}</td><td>${r.player2}</td><td>${r.score1}</td><td>${r.score2}</td><td><strong>${r.winner}</strong></td><td>${r.topic}</td></tr>`).join("");
+    }
+
+    function logout() {
+      playSound("right");
+      clearInterval(game.timer);
+      currentStudent = null; currentTeacher = null;
+      document.getElementById("studentLobby").classList.add("hide");
+      document.getElementById("teacherHome").classList.add("hide");
+      document.getElementById("battleScreen").classList.remove("show");
+      document.getElementById("resultSection").classList.add("hide");
+      document.getElementById("authSection").classList.remove("hide");
+      updatePreview();
+      syncHeaderAvatar();
+    }
+
+    updatePreview();
+    syncHeaderAvatar();
+  </script>
+</body>
+</html>
