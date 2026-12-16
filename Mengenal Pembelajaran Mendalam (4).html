@@ -1,0 +1,2243 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Mengenal Pembelajaran Mendalam - PM KKA 2026</title>
+  <style>
+    /* =====================================================================
+       1. RESET & VARIABEL DESAIN MANDIRI (100% OFFLINE-READY)
+    ===================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --bg-page: #f8fafc;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --indigo-dark: #1e1b4b;
+      --indigo-primary: #4f46e5;
+      --indigo-light: #e0e7ff;
+      --sky-primary: #0284c7;
+      --sky-light: #e0f2fe;
+      --emerald-primary: #059669;
+      --emerald-light: #d1fae5;
+      --amber-primary: #d97706;
+      --amber-light: #fef3c7;
+      --purple-primary: #7c3aed;
+      --purple-light: #ede9fe;
+      --radius-lg: 18px;
+      --radius-xl: 24px;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.10);
+      --shadow-lg: 0 18px 40px rgba(15, 23, 42, 0.18);
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    button {
+      font-family: inherit;
+      border: none;
+      background: none;
+      cursor: pointer;
+    }
+
+    /* =====================================================================
+       2. FOOTER PERMANEN DI SEMUA HALAMAN
+    ===================================================================== */
+    .app-footer {
+      width: 100%;
+      padding: 12px 16px;
+      background-color: #020617;
+      color: #cbd5e1;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      z-index: 40;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 640px) {
+      .app-footer {
+        font-size: 13px;
+        padding: 14px 20px;
+      }
+    }
+
+    /* =====================================================================
+       3. HALAMAN 1: LANDING SCREEN (PEMBUKA)
+    ===================================================================== */
+    #landing-view {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: radial-gradient(circle at top center, #312e81 0%, #0f172a 55%, #020617 100%);
+      color: #ffffff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .landing-main {
+      flex: 1;
+      width: 100%;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 20px;
+    }
+
+    .landing-badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #c7d2fe;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .landing-title {
+      font-size: clamp(1.75rem, 5vw, 3.1rem);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    .cover-frame {
+      width: 100%;
+      max-width: 660px;
+      padding: 10px;
+      border-radius: 26px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .cover-inner {
+      width: 100%;
+      border-radius: 18px;
+      background: #ffffff;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cover-img {
+      width: 100%;
+      max-height: 52vh;
+      object-fit: contain;
+      display: block;
+    }
+
+    .fallback-svg {
+      width: 100%;
+      max-height: 52vh;
+      height: auto;
+      display: block;
+    }
+
+    .btn-start {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 15px 40px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #4f46e5 0%, #059669 100%);
+      color: #ffffff;
+      font-size: 17px;
+      font-weight: 800;
+      box-shadow: 0 12px 28px rgba(79, 70, 229, 0.45);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .btn-start:active {
+      transform: scale(0.96);
+    }
+
+    /* =====================================================================
+       4. HALAMAN 2: PETA KONSEP INTERAKTIF (PM KKA)
+    ===================================================================== */
+    #mindmap-view {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background-color: #f8fafc;
+    }
+
+    .mm-topbar {
+      background: rgba(255, 255, 255, 0.96);
+      border-bottom: 1px solid #e2e8f0;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 30;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mm-top-left, .mm-top-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 12px;
+      background: #f1f5f9;
+      color: #1e293b;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid #cbd5e1;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn-nav:active {
+      transform: scale(0.96);
+    }
+
+    .btn-nav-primary {
+      background: #4f46e5;
+      color: #ffffff;
+      border-color: #4338ca;
+    }
+
+    .btn-nav-amber {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: #ffffff;
+      border-color: #b45309;
+      box-shadow: 0 4px 14px rgba(217, 119, 6, 0.35);
+      animation: pulseGlow 1.8s infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    .progress-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #3730a3;
+      border: 1px solid #c7d2fe;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    /* Bar Panduan Singkat */
+    .mm-guidebar {
+      background: #eef2ff;
+      border-bottom: 1px solid #c7d2fe;
+      padding: 7px 14px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: #1e1b4b;
+      z-index: 25;
+    }
+
+    /* Kanvas Peta Konsep */
+    .mm-viewport {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      touch-action: none;
+      cursor: grab;
+      background-color: #f8fafc;
+      background-image: radial-gradient(#cbd5e1 1.25px, transparent 1.25px);
+      background-size: 22px 22px;
+    }
+
+    .mm-viewport:active {
+      cursor: grabbing;
+    }
+
+    #mm-stage {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+
+    #mm-edges-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    #mm-nodes-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+
+    /* Kartu Simpul (Node) */
+    .mm-node {
+      position: absolute;
+      border-radius: 16px;
+      padding: 12px 14px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      animation: nodePop 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      user-select: none;
+    }
+
+    @keyframes nodePop {
+      0% { opacity: 0; transform: scale(0.84); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .mm-node.theme-root {
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+      color: #ffffff;
+      border-color: #6366f1;
+      box-shadow: 0 12px 28px rgba(30, 27, 75, 0.3);
+    }
+
+    .mm-node.theme-blue {
+      border-color: #38bdf8;
+      background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%);
+    }
+
+    .mm-node.theme-emerald {
+      border-color: #34d399;
+      background: linear-gradient(180deg, #ffffff 0%, #ecfdf5 100%);
+    }
+
+    .mm-node.theme-amber {
+      border-color: #fbbf24;
+      background: linear-gradient(180deg, #ffffff 0%, #fffbeb 100%);
+    }
+
+    .mm-node.theme-purple {
+      border-color: #a78bfa;
+      background: linear-gradient(180deg, #ffffff 0%, #f5f3ff 100%);
+    }
+
+    .node-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .node-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .theme-root .node-badge { background: rgba(255, 255, 255, 0.18); color: #e0e7ff; }
+    .theme-blue .node-badge { background: #e0f2fe; color: #0369a1; }
+    .theme-emerald .node-badge { background: #d1fae5; color: #047857; }
+    .theme-amber .node-badge { background: #fef3c7; color: #b45309; }
+    .theme-purple .node-badge { background: #ede9fe; color: #6d28d9; }
+
+    .node-info-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15, 23, 42, 0.08);
+      color: inherit;
+      flex-shrink: 0;
+    }
+
+    .theme-root .node-info-btn {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    .node-title {
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+
+    .theme-root .node-title {
+      font-size: 16px;
+      text-align: center;
+      margin: 4px 0;
+    }
+
+    .node-footer {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.45);
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .theme-root .node-footer {
+      border-top-color: rgba(255, 255, 255, 0.25);
+      color: #c7d2fe;
+      justify-content: center;
+    }
+
+    .node-action-hint {
+      color: #4f46e5;
+    }
+
+    .theme-root .node-action-hint {
+      color: #fde68a;
+    }
+
+    .node-done-hint {
+      color: #059669;
+    }
+
+    /* Kontrol Zoom Mengambang di Bawah Kanvas */
+    .zoom-controls-dock {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid #cbd5e1;
+      border-radius: 18px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--shadow-lg);
+      z-index: 30;
+      max-width: 95vw;
+    }
+
+    .zoom-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: #f1f5f9;
+      color: #0f172a;
+      font-size: 17px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #cbd5e1;
+    }
+
+    .zoom-btn:active {
+      background: #e2e8f0;
+    }
+
+    .zoom-slider {
+      width: 95px;
+      accent-color: #4f46e5;
+      cursor: pointer;
+    }
+
+    @media (min-width: 640px) {
+      .zoom-slider {
+        width: 140px;
+      }
+    }
+
+    .zoom-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: #334155;
+      min-width: 40px;
+      text-align: center;
+    }
+
+    .btn-fit {
+      padding: 7px 11px;
+      border-radius: 10px;
+      background: #eef2ff;
+      color: #3730a3;
+      border: 1px solid #c7d2fe;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .btn-fit.active {
+      background: #4f46e5;
+      color: #ffffff;
+      border-color: #4338ca;
+    }
+
+    /* Banner Notifikasi Semua Terbuka */
+    .completion-banner {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 540px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+      color: #ffffff;
+      border: 2px solid #f59e0b;
+      border-radius: 18px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-lg);
+      z-index: 35;
+      animation: nodePop 0.3s ease forwards;
+    }
+
+    /* =====================================================================
+       5. HALAMAN 3: ASESMEN (2 PILIHAN & MATERI BERTAHAP PER KLIK)
+    ===================================================================== */
+    #assessment-view {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-color: #f8fafc;
+    }
+
+    .assess-topbar {
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .assess-badge-top {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .assess-container {
+      flex: 1;
+      width: 100%;
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 24px 16px 88px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .assess-menu-header {
+      text-align: center;
+      max-width: 640px;
+      margin: 8px auto 4px;
+    }
+
+    .assess-menu-header h2 {
+      font-size: clamp(1.4rem, 4vw, 2.1rem);
+      font-weight: 800;
+      color: #0f172a;
+      margin: 8px 0 6px;
+    }
+
+    .assess-menu-header p {
+      font-size: 13px;
+      color: #475569;
+    }
+
+    .choice-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (min-width: 720px) {
+      .choice-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .choice-card {
+      text-align: left;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+
+    .choice-card:active {
+      transform: scale(0.98);
+    }
+
+    .choice-card.card-solo:hover {
+      border-color: #4f46e5;
+    }
+
+    .choice-card.card-compare:hover {
+      border-color: #059669;
+    }
+
+    .choice-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .choice-num {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      color: #ffffff;
+      font-size: 20px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .choice-status {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: #f1f5f9;
+      color: #334155;
+    }
+
+    .choice-card h3 {
+      font-size: 19px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 8px;
+    }
+
+    .choice-card p {
+      font-size: 13px;
+      color: #475569;
+      line-height: 1.55;
+    }
+
+    .choice-action {
+      padding-top: 12px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Sub-layar Materi Bertahap */
+    .detail-banner {
+      border-radius: 22px;
+      padding: 20px;
+      color: #ffffff;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .detail-banner.solo-bg {
+      background: linear-gradient(135deg, #0f172a 0%, #312e81 100%);
+    }
+
+    .detail-banner.compare-bg {
+      background: linear-gradient(135deg, #0f172a 0%, #065f46 100%);
+    }
+
+    .detail-counter-box {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 14px;
+      padding: 8px 16px;
+      text-align: center;
+    }
+
+    .step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .step-card-open {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 20px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      animation: nodePop 0.3s ease forwards;
+    }
+
+    .step-card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .step-num-pill {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-example-box {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-size: 13px;
+      color: #334155;
+    }
+
+    .compare-cols {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    @media (min-width: 640px) {
+      .compare-cols {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .compare-box-solo {
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .compare-box-bloom {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .step-card-next {
+      width: 100%;
+      text-align: left;
+      border: 2px dashed #4f46e5;
+      background: #eef2ff;
+      border-radius: 18px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .step-card-next.compare-next {
+      border-color: #059669;
+      background: #ecfdf5;
+    }
+
+    .step-card-next:active {
+      transform: scale(0.98);
+    }
+
+    .step-card-locked {
+      border: 1px solid #e2e8f0;
+      background: #f1f5f9;
+      border-radius: 16px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      opacity: 0.65;
+    }
+
+    .detail-finish-card {
+      background: #ecfdf5;
+      border: 2px solid #34d399;
+      border-radius: 22px;
+      padding: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      animation: nodePop 0.3s ease forwards;
+    }
+
+    .btn-finish-choice {
+      padding: 12px 20px;
+      border-radius: 14px;
+      background: #059669;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 0 6px 16px rgba(5, 150, 105, 0.3);
+    }
+
+    /* Tombol Kembali Mengambang di Pojok Kanan Bawah */
+    .floating-back-btn {
+      position: fixed;
+      right: 16px;
+      bottom: 54px;
+      z-index: 45;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border-radius: 16px;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.38);
+    }
+
+    .floating-back-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* =====================================================================
+       6. MODAL POP-UP PENJELASAN SIMPUL
+    ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 480px;
+      background: #ffffff;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35);
+      animation: nodePop 0.25s ease forwards;
+    }
+
+    .modal-head {
+      padding: 18px 20px;
+      background: #4f46e5;
+      color: #ffffff;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-close-x {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .btn-modal-ok {
+      align-self: flex-end;
+      padding: 10px 22px;
+      border-radius: 12px;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =====================================================================
+       HALAMAN 1: LANDING PAGE (PEMBUKA)
+  ====================================================================== -->
+  <section id="landing-view">
+    <main class="landing-main">
+      <span class="landing-badge">Peta Konsep Interaktif PM KKA</span>
+      <h1 class="landing-title">Mengenal Pembelajaran Mendalam</h1>
+
+      <div class="cover-frame">
+        <div class="cover-inner" id="cover-container">
+          <img
+            id="cover-img"
+            class="cover-img"
+            src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhJ2HEURrQw9XfOgCvNlv3SWxJ57aG0RBvTGGKOGzK9PggYrXfRhuJS8I7xbnLW_FLDXnFSnp1iJUR9B5GMZb-2CrEjKJmtlGfx1D-DYJW8V28Zt-0ARbY1K3lGXFreQ2I7ExddMWid-b8bUAPeVm2ycbhkhnvIOlTxrxwOEBOJLNoY1k9FRhg8hDevxfOe/s679/654518.jpg"
+            alt="Mengenal Pembelajaran Mendalam"
+          />
+          <!-- Fallback SVG Bawaan (Otomatis muncul jika gambar URL gagal dimuat saat offline) -->
+          <svg id="cover-fallback-svg" class="fallback-svg hidden" viewBox="0 0 680 480" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram Kerangka Kerja Pembelajaran Mendalam">
+            <defs>
+              <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#eef2ff" />
+                <stop offset="100%" stop-color="#ecfdf5" />
+              </linearGradient>
+            </defs>
+            <rect width="680" height="480" rx="20" fill="url(#bgGrad)" />
+            <!-- Lingkaran Luar: 4 Kerangka Pembelajaran -->
+            <circle cx="340" cy="240" r="205" fill="none" stroke="#0284c7" stroke-width="26" stroke-dasharray="305 16" />
+            <!-- Lingkaran Kedua: 3 Pengalaman Belajar -->
+            <circle cx="340" cy="240" r="165" fill="none" stroke="#059669" stroke-width="24" stroke-dasharray="328 17" />
+            <!-- Lingkaran Ketiga: 3 Prinsip Pembelajaran -->
+            <circle cx="340" cy="240" r="127" fill="none" stroke="#d97706" stroke-width="22" stroke-dasharray="250 15" />
+            <!-- Area Dalam: 8 Dimensi Profil Lulusan -->
+            <circle cx="340" cy="240" r="102" fill="#ffffff" stroke="#c7d2fe" stroke-width="3" />
+            <!-- Inti Pusat -->
+            <circle cx="340" cy="240" r="62" fill="#1e1b4b" />
+            <text x="340" y="234" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800" font-family="sans-serif">PEMBELAJARAN</text>
+            <text x="340" y="254" text-anchor="middle" fill="#fde68a" font-size="14" font-weight="800" font-family="sans-serif">MENDALAM</text>
+            <!-- Label Ringkas -->
+            <rect x="20" y="18" width="190" height="32" rx="16" fill="#0284c7" />
+            <text x="115" y="39" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700" font-family="sans-serif">4 Kerangka Pembelajaran</text>
+
+            <rect x="470" y="18" width="190" height="32" rx="16" fill="#059669" />
+            <text x="565" y="39" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700" font-family="sans-serif">3 Pengalaman Belajar</text>
+
+            <rect x="20" y="430" width="190" height="32" rx="16" fill="#d97706" />
+            <text x="115" y="451" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700" font-family="sans-serif">3 Prinsip Pembelajaran</text>
+
+            <rect x="460" y="430" width="200" height="32" rx="16" fill="#7c3aed" />
+            <text x="560" y="451" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700" font-family="sans-serif">8 Dimensi Profil Lulusan</text>
+          </svg>
+        </div>
+      </div>
+
+      <button id="btn-start" type="button" class="btn-start">
+        <span>Lanjut</span>
+        <span aria-hidden="true">→</span>
+      </button>
+    </main>
+
+    <footer class="app-footer">
+      PM KKA 2026-KECAMATAN KALIJATI-KABUPATEN SUBANG - GUNAWAN
+    </footer>
+  </section>
+
+  <!-- =====================================================================
+       HALAMAN 2: ANTARMUKA PETA KONSEP INTERAKTIF (PM KKA)
+  ====================================================================== -->
+  <section id="mindmap-view" class="hidden">
+    <!-- Bar Navigasi Atas -->
+    <header class="mm-topbar">
+      <div class="mm-top-left">
+        <button id="btn-back-landing" type="button" class="btn-nav">
+          <span>←</span>
+          <span>Kembali</span>
+        </button>
+        <span id="progress-badge" class="progress-pill">1 / 23 Simpul</span>
+      </div>
+
+      <div class="mm-top-right">
+        <button id="btn-expand-all" type="button" class="btn-nav" title="Buka semua cabang sekaligus">
+          Buka Semua
+        </button>
+        <button id="btn-reset-tree" type="button" class="btn-nav" title="Ulangi dari simpul induk">
+          Reset
+        </button>
+        <button id="btn-open-assessment" type="button" class="btn-nav btn-nav-amber hidden">
+          <span>★ Asesmen SOLO &amp; Bloom</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Bar Petunjuk Interaksi -->
+    <div id="mm-guide-text" class="mm-guidebar">
+      Klik kotak <strong>Kerangka Kerja Pembelajaran Mendalam</strong> untuk memunculkan 4 cabang utama satu per satu.
+    </div>
+
+    <!-- Area Kanvas Interaktif (Pan, Pinch-Zoom, Auto-Fit) -->
+    <div id="mm-viewport" class="mm-viewport">
+      <!-- Banner Notifikasi Saat Semua Cabang Terbuka -->
+      <div id="completion-banner" class="completion-banner hidden">
+        <div style="font-size: 12px; line-height: 1.4;">
+          <strong style="color: #fde68a; display: block; font-size: 13px;">🎉 Seluruh 23 Simpul Terbuka!</strong>
+          <span>Lanjutkan ke materi Asesmen Taksonomi SOLO &amp; Perbandingan Bloom.</span>
+        </div>
+        <button id="btn-banner-assessment" type="button" class="btn-nav btn-nav-amber" style="white-space: nowrap;">
+          Buka Asesmen →
+        </button>
+      </div>
+
+      <!-- Panggung Peta Konsep -->
+      <div id="mm-stage">
+        <svg id="mm-edges-svg"></svg>
+        <div id="mm-nodes-layer"></div>
+      </div>
+
+      <!-- Kontrol Skala Zoom & Pas Layar -->
+      <div class="zoom-controls-dock">
+        <button id="btn-zoom-out" type="button" class="zoom-btn" title="Perkecil">−</button>
+        <input id="zoom-slider" type="range" min="25" max="200" value="100" class="zoom-slider" aria-label="Skala Zoom" />
+        <button id="btn-zoom-in" type="button" class="zoom-btn" title="Perbesar">+</button>
+        <span id="zoom-percent" class="zoom-label">100%</span>
+        <button id="btn-auto-fit" type="button" class="btn-fit active">Pas Layar</button>
+      </div>
+    </div>
+
+    <footer class="app-footer">
+      PM KKA 2026-KECAMATAN KALIJATI-KABUPATEN SUBANG - GUNAWAN
+    </footer>
+  </section>
+
+  <!-- =====================================================================
+       HALAMAN 3: ASESMEN TAKSONOMI SOLO & BLOOM (2 MENU & MATERI BERTAHAP)
+  ====================================================================== -->
+  <section id="assessment-view" class="hidden">
+    <header class="assess-topbar">
+      <button id="btn-back-mindmap" type="button" class="btn-nav">
+        <span>←</span>
+        <span>Kembali ke Peta Konsep</span>
+      </button>
+      <span class="assess-badge-top">Asesmen Pembelajaran Mendalam</span>
+    </header>
+
+    <!-- SUB-LAYAR A: MENU 2 PILIHAN -->
+    <main id="assessment-menu-screen" class="assess-container">
+      <div class="assess-menu-header">
+        <span class="landing-badge" style="background: #e0e7ff; color: #3730a3; border-color: #c7d2fe;">
+          Pilih Topik Asesmen
+        </span>
+        <h2>Asesmen Taksonomi SOLO &amp; Bloom</h2>
+        <p>Pilih salah satu topik di bawah ini. Setiap bagian materi akan terbuka satu per satu saat Anda klik.</p>
+      </div>
+
+      <div class="choice-grid">
+        <!-- Pilihan 1: Taksonomi SOLO -->
+        <button id="btn-choose-solo" type="button" class="choice-card card-solo">
+          <div>
+            <div class="choice-top">
+              <span class="choice-num" style="background: #4f46e5;">1</span>
+              <span id="badge-solo-status" class="choice-status">1 / 5 Terbuka</span>
+            </div>
+            <h3>Taksonomi SOLO</h3>
+            <p>
+              Mempelajari 5 tingkat struktur kedalaman pemahaman murid mulai dari <em>Pra-Struktural</em> hingga <em>Extended Abstract</em> beserta contoh penerapannya.
+            </p>
+          </div>
+          <div class="choice-action" style="color: #4f46e5;">
+            <span>Buka Materi Bertahap</span>
+            <span>→</span>
+          </div>
+        </button>
+
+        <!-- Pilihan 2: Perbandingan Taksonomi SOLO & Bloom -->
+        <button id="btn-choose-compare" type="button" class="choice-card card-compare">
+          <div>
+            <div class="choice-top">
+              <span class="choice-num" style="background: #059669;">2</span>
+              <span id="badge-compare-status" class="choice-status">1 / 5 Terbuka</span>
+            </div>
+            <h3>Perbandingan Taksonomi SOLO &amp; Bloom</h3>
+            <p>
+              Memahami 5 aspek perbedaan mendasar antara struktur keterhubungan pemahaman (SOLO) dan tingkatan proses kognitif (Bloom).
+            </p>
+          </div>
+          <div class="choice-action" style="color: #059669;">
+            <span>Buka Materi Bertahap</span>
+            <span>→</span>
+          </div>
+        </button>
+      </div>
+    </main>
+
+    <!-- SUB-LAYAR B: PENJELASAN BERTAHAP PER KLIK -->
+    <main id="assessment-detail-screen" class="assess-container hidden">
+      <div id="detail-banner" class="detail-banner solo-bg">
+        <div>
+          <span id="detail-cat-label" style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.85;">
+            Pilihan 1 • Taksonomi SOLO
+          </span>
+          <h2 id="detail-title" style="font-size: 20px; font-weight: 800; margin: 4px 0;">
+            5 Tingkatan Taksonomi SOLO
+          </h2>
+          <p style="font-size: 12px; opacity: 0.9;">
+            Klik bagian berikutnya satu per satu untuk membuka penjelasan hingga selesai.
+          </p>
+        </div>
+        <div class="detail-counter-box">
+          <div style="font-size: 11px; opacity: 0.85;">Terbuka</div>
+          <div id="detail-counter" style="font-size: 18px; font-weight: 800; color: #6ee7b7;">1 / 5</div>
+        </div>
+      </div>
+
+      <!-- Kontainer Kartu Bertahap -->
+      <div id="detail-steps-list" class="step-list"></div>
+
+      <!-- Kartu Penutup Saat Semua Bagian Terbuka -->
+      <div id="detail-finish-card" class="detail-finish-card hidden">
+        <div>
+          <h4 style="font-size: 16px; font-weight: 800; color: #064e3b;">
+            ✓ Seluruh Bagian Telah Terbuka!
+          </h4>
+          <p style="font-size: 13px; color: #065f46;">
+            Anda dapat kembali ke menu pilihan untuk membuka topik asesmen lainnya.
+          </p>
+        </div>
+        <button id="btn-finish-back" type="button" class="btn-finish-choice">
+          Selesai &amp; Kembali ke Pilihan
+        </button>
+      </div>
+    </main>
+
+    <!-- Tombol Kembali Mengambang di Pojok Kanan Bawah -->
+    <button id="btn-floating-back" type="button" class="floating-back-btn hidden">
+      <span>←</span>
+      <span>Kembali</span>
+    </button>
+
+    <footer class="app-footer">
+      PM KKA 2026-KECAMATAN KALIJATI-KABUPATEN SUBANG - GUNAWAN
+    </footer>
+  </section>
+
+  <!-- =====================================================================
+       MODAL POP-UP PENJELASAN SIMPUL PETA KONSEP
+  ====================================================================== -->
+  <div id="info-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div id="modal-head" class="modal-head">
+        <div>
+          <span id="modal-cat" style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.9;">
+            Kategori
+          </span>
+          <h3 id="modal-title" style="font-size: 18px; font-weight: 800; margin-top: 2px;">
+            Judul Simpul
+          </h3>
+        </div>
+        <button id="btn-modal-close" type="button" class="modal-close-x" aria-label="Tutup">✕</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <h4 style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: #64748b; margin-bottom: 4px;">
+            Penjelasan Konsep
+          </h4>
+          <p id="modal-desc" style="font-size: 14px; color: #1e293b;"></p>
+        </div>
+        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 12px 14px;">
+          <h4 style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: #4f46e5; margin-bottom: 4px;">
+            Contoh Penerapan di Kelas
+          </h4>
+          <p id="modal-example" style="font-size: 13px; color: #334155;"></p>
+        </div>
+        <button id="btn-modal-ok" type="button" class="btn-modal-ok">Mengerti</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       LOGIKA JAVASCRIPT LENGKAP & SELF-CONTAINED
+  ====================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // ===================================================================
+      // 1. FALLBACK GAMBAR UTAMA (ANTI GAGAL SAAT OFFLINE)
+      // ===================================================================
+      const coverImg = document.getElementById('cover-img');
+      const coverFallbackSvg = document.getElementById('cover-fallback-svg');
+
+      function activateCoverFallback() {
+        if (coverImg) coverImg.classList.add('hidden');
+        if (coverFallbackSvg) coverFallbackSvg.classList.remove('hidden');
+      }
+
+      if (coverImg) {
+        coverImg.addEventListener('error', activateCoverFallback);
+        if (coverImg.complete && coverImg.naturalWidth === 0) {
+          activateCoverFallback();
+        }
+      }
+
+      // ===================================================================
+      // 2. STRUKTUR DATA PETA KONSEP PEMBELAJARAN MENDALAM (23 SIMPUL)
+      // ===================================================================
+      const TREE_DATA = {
+        id: 'root',
+        title: 'Kerangka Kerja Pembelajaran Mendalam',
+        category: 'Konsep Utama PM',
+        theme: 'root',
+        desc: 'Pembelajaran Mendalam (PM) merupakan pendekatan yang memuliakan dengan menekankan penciptaan suasana belajar dan proses pembelajaran berkesadaran, bermakna, dan menggembirakan melalui olah pikir, olah hati, olah rasa, dan olah raga secara holistik dan terpadu.',
+        example: 'Guru merancang pembelajaran proyek terpadu yang mengaitkan konsep sains, nilai karakter, dan pemecahan masalah nyata di lingkungan sekitar siswa.',
+        children: [
+          {
+            id: 'kerangka',
+            title: '4 Kerangka Pembelajaran',
+            category: 'Cabang Utama 1',
+            theme: 'blue',
+            desc: 'Empat komponen ekosistem pendukung agar proses Pembelajaran Mendalam berjalan efektif, kontekstual, dan berdampak bagi peserta didik.',
+            example: 'Guru memadukan metode inkuiri, ruang belajar kolaboratif, pelibatan orang tua/narasumber, serta simulasi digital.',
+            children: [
+              {
+                id: 'kerangka-1',
+                title: 'Praktik Pedagogis',
+                category: 'Kerangka Pembelajaran (1/4)',
+                theme: 'blue',
+                desc: 'Strategi mengajar guru yang berpusat pada peserta didik untuk mendorong berpikir tingkat tinggi, inkuiri, kolaborasi, dan pemecahan masalah.',
+                example: 'Menerapkan Problem-Based Learning (PBL), Project-Based Learning (PjBL), atau diskusi sokratik di kelas.'
+              },
+              {
+                id: 'kerangka-2',
+                title: 'Lingkungan Pembelajaran (Opsional)',
+                category: 'Kerangka Pembelajaran (2/4)',
+                theme: 'blue',
+                desc: 'Penataan iklim fisik, sosial, dan psikologis kelas yang aman, inklusif, saling menghargai, serta memicu rasa ingin tahu siswa.',
+                example: 'Mengatur tempat duduk berkelompok yang fleksibel, pojok baca/eksplorasi, serta budaya kelas yang menghargai kesalahan sebagai proses belajar.'
+              },
+              {
+                id: 'kerangka-3',
+                title: 'Kemitraan Pembelajaran (Opsional)',
+                category: 'Kerangka Pembelajaran (3/4)',
+                theme: 'blue',
+                desc: 'Kolaborasi aktif antara guru, peserta didik, orang tua, komunitas, dan dunia usaha/industri untuk memperkaya pengalaman belajar autentik.',
+                example: 'Mengundang praktisi pertanian lokal atau petugas kesehatan Puskesmas Kalijati sebagai narasumber proyek siswa.'
+              },
+              {
+                id: 'kerangka-4',
+                title: 'Pemanfaatan Digital',
+                category: 'Kerangka Pembelajaran (4/4)',
+                theme: 'blue',
+                desc: 'Integrasi teknologi digital secara bijak untuk memperluas akses sumber belajar, visualisasi konsep abstrak, kolaborasi, dan kreasi karya.',
+                example: 'Menggunakan simulasi interaktif, kuis formatif digital, atau aplikasi pembuatan poster/video presentasi.'
+              }
+            ]
+          },
+          {
+            id: 'pengalaman',
+            title: '3 Pengalaman Belajar',
+            category: 'Cabang Utama 2',
+            theme: 'emerald',
+            desc: 'Tiga tahapan siklus pengalaman belajar yang dilalui peserta didik agar pengetahuan tidak sekadar dihafal, tetapi dipahami, diterapkan, dan direfleksikan.',
+            example: 'Siswa memahami konsep ekosistem, mengaplikasikan pembuatan kompos, lalu merefleksikan dampaknya terhadap lingkungan sekolah.',
+            children: [
+              {
+                id: 'pengalaman-memahami',
+                title: 'Memahami',
+                category: 'Pengalaman Belajar (1/3)',
+                theme: 'emerald',
+                desc: 'Tahap membangun fondasi konsep secara utuh dan bermakna yang mencakup tiga dimensi pengetahuan utama.',
+                example: 'Siswa menyelidiki konsep dasar, menghubungkannya dengan kehidupan nyata, dan memaknai nilai moral di baliknya.',
+                children: [
+                  {
+                    id: 'pengetahuan-esensial',
+                    title: 'Pengetahuan Esensial',
+                    category: 'Dimensi Memahami (1/3)',
+                    theme: 'emerald',
+                    desc: 'Konsep inti, prinsip fundamental, dan gagasan utama disiplin ilmu yang wajib dikuasai secara mendalam.',
+                    example: 'Memahami konsep hukum kekekalan energi atau struktur teks argumentasi secara mendasar.'
+                  },
+                  {
+                    id: 'pengetahuan-aplikatif',
+                    title: 'Pengetahuan Aplikatif',
+                    category: 'Dimensi Memahami (2/3)',
+                    theme: 'emerald',
+                    desc: 'Pemahaman prosedural dan kontekstual tentang bagaimana konsep digunakan untuk menyelesaikan persoalan nyata.',
+                    example: 'Mengetahui cara menghitung efisiensi penggunaan listrik rumah tangga berdasarkan konsep daya listrik.'
+                  },
+                  {
+                    id: 'pengetahuan-nilai',
+                    title: 'Pengetahuan Nilai & Karakter',
+                    category: 'Dimensi Memahami (3/3)',
+                    theme: 'emerald',
+                    desc: 'Penghayatan nilai etika, moral, empati, dan tanggung jawab yang melekat pada penerapan ilmu pengetahuan.',
+                    example: 'Menyadari pentingnya sikap hemat energi dan kejujuran ilmiah saat melaporkan data pengamatan.'
+                  }
+                ]
+              },
+              {
+                id: 'pengalaman-mengaplikasi',
+                title: 'Mengaplikasi',
+                category: 'Pengalaman Belajar (2/3)',
+                theme: 'emerald',
+                desc: 'Tahap mentransfer dan menerapkan pemahaman ke dalam situasi baru, tantangan nyata, atau pemecahan masalah kreatif.',
+                example: 'Siswa merancang kampanye pengurangan sampah plastik di sekolah berdasarkan hasil audit sampah.'
+              },
+              {
+                id: 'pengalaman-merefleksi',
+                title: 'Merefleksi',
+                category: 'Pengalaman Belajar (3/3)',
+                theme: 'emerald',
+                desc: 'Tahap mengevaluasi proses berpikir, capaian belajar, tantangan yang dihadapi, serta merencanakan perbaikan diri secara sadar.',
+                example: 'Siswa mengisi jurnal refleksi: "Apa hal baru yang saya pahami hari ini dan bagaimana cara saya memperbaikinya?"'
+              }
+            ]
+          },
+          {
+            id: 'prinsip',
+            title: '3 Prinsip Pembelajaran',
+            category: 'Cabang Utama 3',
+            theme: 'amber',
+            desc: 'Tiga ruh utama yang wajib hadir dalam setiap interaksi belajar mengajar di kelas Pembelajaran Mendalam.',
+            example: 'Guru memulai kelas dengan kesadaran penuh (mindful), mengaitkan materi dengan kehidupan siswa (meaningful), dan dikemas menyenangkan (joyful).',
+            children: [
+              {
+                id: 'prinsip-1',
+                title: 'Berkesadaran',
+                category: 'Prinsip Pembelajaran (1/3)',
+                theme: 'amber',
+                desc: 'Peserta didik hadir secara utuh (mindful), sadar akan tujuan belajarnya, mampu meregulasi diri, serta aktif memantau proses berpikirnya.',
+                example: 'Siswa menetapkan target belajar pribadi sebelum praktik dan menyadari strategi yang paling efektif bagi dirinya.'
+              },
+              {
+                id: 'prinsip-2',
+                title: 'Bermakna',
+                category: 'Prinsip Pembelajaran (2/3)',
+                theme: 'amber',
+                desc: 'Materi pelajaran terhubung erat dengan pengalaman awal, kebutuhan nyata, dan konteks kehidupan sehari-hari peserta didik.',
+                example: 'Belajar konsep aritmetika sosial melalui simulasi pengelolaan keuangan koperasi siswa atau usaha keluarga.'
+              },
+              {
+                id: 'prinsip-3',
+                title: 'Menggembirakan',
+                category: 'Prinsip Pembelajaran (3/3)',
+                theme: 'amber',
+                desc: 'Suasana belajar yang positif, hangat, menantang secara sehat, bebas dari rasa takut salah, sehingga memicu antusiasme intrinsik.',
+                example: 'Menggunakan gamifikasi edukatif, eksplorasi luar kelas, dan apresiasi atas setiap proses usaha siswa.'
+              }
+            ]
+          },
+          {
+            id: 'dpl',
+            title: '8 Dimensi Profil Lulusan',
+            category: 'Cabang Utama 4',
+            theme: 'purple',
+            desc: 'Delapan kompetensi karakter dan kecakapan utuh yang menjadi muara akhir dari proses Pembelajaran Mendalam.',
+            example: 'Setiap aktivitas proyek kelas diarahkan untuk menumbuhkan minimal dua hingga tiga dimensi profil lulusan secara terintegrasi.',
+            children: [
+              {
+                id: 'dpl-1',
+                title: 'Keimanan & Ketakwaan kepada Tuhan YME',
+                category: 'Profil Lulusan (1/8)',
+                theme: 'purple',
+                desc: 'Menghayati nilai-nilai spiritual, berakhlak mulia, bersyukur atas ciptaan Tuhan, dan menerapkannya dalam perilaku sehari-hari.',
+                example: 'Membiasakan doa, menjaga amanah dalam tugas kelompok, dan merawat kelestarian alam sebagai wujud syukur.'
+              },
+              {
+                id: 'dpl-2',
+                title: 'Kewargaan',
+                category: 'Profil Lulusan (2/8)',
+                theme: 'purple',
+                desc: 'Memiliki rasa cinta tanah air, peduli terhadap lingkungan sosial, menghargai keberagaman budaya, dan taat aturan bersama.',
+                example: 'Berpartisipasi aktif dalam musyawarah kelas dan kegiatan gotong royong menjaga kebersihan lingkungan.'
+              },
+              {
+                id: 'dpl-3',
+                title: 'Penalaran Kritis',
+                category: 'Profil Lulusan (3/8)',
+                theme: 'purple',
+                desc: 'Mampu menganalisis informasi secara objektif, mengevaluasi bukti, membedakan fakta dan opini, serta mengambil keputusan logis.',
+                example: 'Membandingkan dua sumber berita berbeda untuk menguji kebenaran informasi sebelum menyimpulkan.'
+              },
+              {
+                id: 'dpl-4',
+                title: 'Kreativitas',
+                category: 'Profil Lulusan (4/8)',
+                theme: 'purple',
+                desc: 'Mampu menghasilkan gagasan orisinal, fleksibel dalam melihat alternatif solusi, dan menciptakan karya yang bermanfaat.',
+                example: 'Merancang alat penjernih air sederhana dari bahan bekas yang tersedia di sekitar rumah.'
+              },
+              {
+                id: 'dpl-5',
+                title: 'Kolaborasi',
+                category: 'Profil Lulusan (5/8)',
+                theme: 'purple',
+                desc: 'Mampu bekerja sama secara efektif dalam tim, berbagi peran, menghargai kontribusi anggota lain, dan mencapai tujuan bersama.',
+                example: 'Menyelesaikan proyek penelitian kelompok dengan pembagian tugas yang adil dan saling membantu.'
+              },
+              {
+                id: 'dpl-6',
+                title: 'Komunikasi',
+                category: 'Profil Lulusan (6/8)',
+                theme: 'purple',
+                desc: 'Mampu menyampaikan gagasan secara jelas, santun, dan persuasif baik lisan maupun tulisan, serta menjadi pendengar yang empatik.',
+                example: 'Mempresentasikan hasil karya di depan kelas dan menanggapi pertanyaan teman dengan argumen yang runtut.'
+              },
+              {
+                id: 'dpl-7',
+                title: 'Kemandirian',
+                category: 'Profil Lulusan (7/8)',
+                theme: 'purple',
+                desc: 'Memiliki inisiatif belajar, tanggung jawab atas proses dan hasil kerja sendiri, serta tangguh menghadapi kesulitan.',
+                example: 'Mencari referensi tambahan secara mandiri tanpa menunggu perintah guru saat menemui kendala tugas.'
+              },
+              {
+                id: 'dpl-8',
+                title: 'Kesehatan',
+                category: 'Profil Lulusan (8/8)',
+                theme: 'purple',
+                desc: 'Menjaga kebugaran fisik, kesehatan mental, keseimbangan emosi, serta menerapkan pola hidup bersih dan sehat.',
+                example: 'Mengelola stres saat ujian dengan teknik pernapasan tenang dan menjaga pola istirahat serta gizi seimbang.'
+              }
+            ]
+          }
+        ]
+      };
+
+      // ===================================================================
+      // 3. DATA ASESMEN: TAKSONOMI SOLO (5 LEVEL) & PERBANDINGAN BLOOM (5 ASPEK)
+      // ===================================================================
+      const SOLO_LEVELS = [
+        {
+          level: 1,
+          name: 'Pra-Struktural (Pre-Structural)',
+          phase: 'Belum Memahami',
+          badgeBg: '#fee2e2',
+          badgeColor: '#991b1b',
+          desc: 'Peserta didik belum memahami konsep yang ditanyakan; jawaban masih melenceng, mengulang pertanyaan, atau tidak relevan.',
+          example: 'Ditanya "Mengapa hujan terjadi?", murid menjawab: "Karena langitnya mendung dan saya bawa payung."'
+        },
+        {
+          level: 2,
+          name: 'Uni-Struktural (Uni-Structural)',
+          phase: 'Tahap Kuantitatif Awal',
+          badgeBg: '#fef3c7',
+          badgeColor: '#92400e',
+          desc: 'Peserta didik baru menangkap SATU aspek atau fakta relevan secara sederhana tanpa menghubungkannya dengan aspek lain.',
+          example: 'Murid menjawab: "Hujan terjadi karena air laut menguap terkena panas matahari."'
+        },
+        {
+          level: 3,
+          name: 'Multi-Struktural (Multi-Structural)',
+          phase: 'Tahap Kuantitatif Lanjut',
+          badgeBg: '#e0f2fe',
+          badgeColor: '#075985',
+          desc: 'Peserta didik mampu menyebutkan BEBERAPA fakta/konsep relevan secara terpisah, tetapi belum merangkainya menjadi satu hubungan sebab-akibat yang utuh.',
+          example: 'Murid menyebutkan: "Ada penguapan air laut, lalu terbentuk awan, dan akhirnya turun titik air hujan," namun belum menjelaskan proses kondensasi suhu dingin.'
+        },
+        {
+          level: 4,
+          name: 'Relasional (Relational)',
+          phase: 'Target Minimal PM (Kualitatif)',
+          badgeBg: '#d1fae5',
+          badgeColor: '#065f46',
+          desc: 'Peserta didik mampu MENGHUBUNGKAN berbagai konsep menjadi satu kesatuan struktur yang utuh, logis, dan saling menjelaskan.',
+          example: 'Murid menjelaskan secara utuh hubungan antara panas matahari, evaporasi, penurunan suhu di atmosfer, kondensasi menjadi awan jenuh, hingga presipitasi.'
+        },
+        {
+          level: 5,
+          name: 'Extended Abstract',
+          phase: 'Puncak PM (Transfer Ilmu)',
+          badgeBg: '#ede9fe',
+          badgeColor: '#5b21b6',
+          desc: 'Peserta didik mampu MENGENERALISASI dan MENTRANSFER pemahaman relasional ke konteks baru, membuat prediksi, atau merancang solusi inovatif.',
+          example: 'Murid memprediksi dampak penggundulan hutan terhadap siklus hujan lokal dan merancang sistem panen air hujan untuk mengatasi kekeringan sekolah.'
+        }
+      ];
+
+      const SOLO_VS_BLOOM_ITEMS = [
+        {
+          step: 1,
+          aspect: 'Fokus Penilaian',
+          soloTitle: 'Kualitas & Struktur Pemahaman',
+          soloDesc: 'Mengukur seberapa utuh dan terpadu murid menghubungkan berbagai konsep dalam jawaban atau karya yang teramati.',
+          bloomTitle: 'Tingkatan Proses Kognitif',
+          bloomDesc: 'Mengukur jenis aktivitas berpikir murid dari jenjang rendah (C1 Mengingat) hingga tinggi (C6 Mencipta).'
+        },
+        {
+          step: 2,
+          aspect: 'Struktur Kognitif',
+          soloTitle: 'Transisi Kuantitatif ke Kualitatif Jelas',
+          soloDesc: 'Membedakan secara tegas penguasaan fakta terpisah (Multi-Struktural) menuju keterpaduan makna (Relasional & Extended Abstract).',
+          bloomTitle: 'Hierarki Linier C1 – C6',
+          bloomDesc: 'Menyusun proses berpikir secara bertingkat; terkadang murid menjawab soal C4 secara hafalan pola tanpa memahami hubungan konsep.'
+        },
+        {
+          step: 3,
+          aspect: 'Bentuk Pertanyaan',
+          soloTitle: 'Satu Stimulus Terbuka Bertingkat',
+          soloDesc: 'Satu pertanyaan pemantik terbuka dapat memetakan level pemahaman murid dari dasar hingga mendalam sekaligus.',
+          bloomTitle: 'Butir Soal Terpisah per KKO',
+          bloomDesc: 'Umumnya menggunakan kata kerja operasional (KKO) berbeda untuk setiap butir soal sesuai target C1 hingga C6.'
+        },
+        {
+          step: 4,
+          aspect: 'Kompleksitas Jawaban',
+          soloTitle: 'Menilai Keterhubungan Antar-Ide',
+          soloDesc: 'Jawaban dinilai bukan dari banyaknya kalimat, melainkan dari bagaimana ide-ide saling bertaut dan diterapkan ke situasi baru.',
+          bloomTitle: 'Menilai Ketepatan Langkah Kognitif',
+          bloomDesc: 'Jawaban dinilai berdasarkan ketepatan melakukan operasi kognitif tertentu (misalnya membandingkan, menilai, atau merancang).'
+        },
+        {
+          step: 5,
+          aspect: 'Implikasi Asesmen di Kelas',
+          soloTitle: 'Rubrik Utama Pembelajaran Mendalam',
+          soloDesc: 'Sangat efektif untuk rubrik asesmen formatif, esai, dan proyek agar guru tahu apakah murid sudah mencapai level Relasional/Extended Abstract.',
+          bloomTitle: 'Panduan Perencanaan Aktivitas Belajar',
+          bloomDesc: 'Tetap berguna membantu guru memastikan variasi tantangan berpikir tingkat tinggi (HOTS) dalam RPP/Modul Ajar.'
+        }
+      ];
+
+      // ===================================================================
+      // 4. STATE & REFERENSI ELEMEN DOM
+      // ===================================================================
+      const landingView = document.getElementById('landing-view');
+      const mindmapView = document.getElementById('mindmap-view');
+      const assessmentView = document.getElementById('assessment-view');
+
+      const mmViewport = document.getElementById('mm-viewport');
+      const mmStage = document.getElementById('mm-stage');
+      const mmEdgesSvg = document.getElementById('mm-edges-svg');
+      const mmNodesLayer = document.getElementById('mm-nodes-layer');
+      const progressBadge = document.getElementById('progress-badge');
+      const mmGuideText = document.getElementById('mm-guide-text');
+      const completionBanner = document.getElementById('completion-banner');
+      const btnOpenAssessment = document.getElementById('btn-open-assessment');
+
+      const zoomSlider = document.getElementById('zoom-slider');
+      const zoomPercent = document.getElementById('zoom-percent');
+      const btnAutoFit = document.getElementById('btn-auto-fit');
+
+      const infoModal = document.getElementById('info-modal');
+      const modalHead = document.getElementById('modal-head');
+      const modalCat = document.getElementById('modal-cat');
+      const modalTitle = document.getElementById('modal-title');
+      const modalDesc = document.getElementById('modal-desc');
+      const modalExample = document.getElementById('modal-example');
+
+      // Menyimpan jumlah anak yang sudah dibuka pada tiap parent node
+      const unlockedChildren = {};
+      let hasShownBanner = false;
+
+      // Hitung total semua simpul (23)
+      function countNodes(node) {
+        let total = 1;
+        if (node.children) {
+          node.children.forEach(function (child) {
+            total += countNodes(child);
+          });
+        }
+        return total;
+      }
+      const TOTAL_NODES = countNodes(TREE_DATA);
+
+      // State Kamera Peta Konsep
+      const camera = {
+        x: 0,
+        y: 0,
+        scale: 1,
+        autoFit: true,
+        isDragging: false,
+        startX: 0,
+        startY: 0,
+        moved: false
+      };
+
+      // State Multi-Touch Pinch Zoom
+      const pointers = new Map();
+      let initialPinchDist = null;
+      let initialPinchScale = 1;
+
+      // State Progres Asesmen
+      let activeAssessTopic = null; // 'solo' | 'compare' | null
+      const assessProgress = {
+        solo: 1,
+        compare: 1
+      };
+
+      // ===================================================================
+      // 5. NAVIGASI ANTAR HALAMAN UTAMA
+      // ===================================================================
+      function showPage(pageName) {
+        landingView.classList.add('hidden');
+        mindmapView.classList.add('hidden');
+        assessmentView.classList.add('hidden');
+
+        if (pageName === 'landing') {
+          landingView.classList.remove('hidden');
+        } else if (pageName === 'mindmap') {
+          mindmapView.classList.remove('hidden');
+          renderMindMap(true);
+        } else if (pageName === 'assessment') {
+          assessmentView.classList.remove('hidden');
+          openAssessmentMenu();
+        }
+      }
+
+      document.getElementById('btn-start').addEventListener('click', function () {
+        showPage('mindmap');
+      });
+
+      document.getElementById('btn-back-landing').addEventListener('click', function () {
+        showPage('landing');
+      });
+
+      document.getElementById('btn-open-assessment').addEventListener('click', function () {
+        completionBanner.classList.add('hidden');
+        showPage('assessment');
+      });
+
+      document.getElementById('btn-banner-assessment').addEventListener('click', function () {
+        completionBanner.classList.add('hidden');
+        showPage('assessment');
+      });
+
+      document.getElementById('btn-back-mindmap').addEventListener('click', function () {
+        showPage('mindmap');
+      });
+
+      // ===================================================================
+      // 6. ALGORITMA TATA LETAK & RENDER PETA KONSEP BERTUMBUH BERURUTAN
+      // ===================================================================
+      const NODE_WIDTH = 228;
+      const NODE_HEIGHT = 104;
+      const LEVEL_GAP_X = 290;
+      const SIBLING_GAP_Y = 22;
+
+      function getVisibleChildren(node) {
+        if (!node.children || node.children.length === 0) return [];
+        const count = unlockedChildren[node.id] || 0;
+        return node.children.slice(0, count);
+      }
+
+      // Hitung tinggi subtree masing-masing simpul agar cabang tidak bertumpuk
+      function computeSubtreeHeights(node) {
+        const visibleKids = getVisibleChildren(node);
+        if (visibleKids.length === 0) {
+          node._subtreeH = NODE_HEIGHT;
+          return node._subtreeH;
+        }
+        let sumH = 0;
+        visibleKids.forEach(function (kid, idx) {
+          sumH += computeSubtreeHeights(kid);
+          if (idx > 0) sumH += SIBLING_GAP_Y;
+        });
+        node._subtreeH = Math.max(NODE_HEIGHT, sumH);
+        return node._subtreeH;
+      }
+
+      // Tetapkan koordinat (x, y) setiap simpul yang terlihat
+      function layoutNodes(node, depth, topY, list, edges) {
+        const x = depth * LEVEL_GAP_X;
+        const y = topY + (node._subtreeH - NODE_HEIGHT) / 2;
+        node._x = x;
+        node._y = y;
+        list.push(node);
+
+        const visibleKids = getVisibleChildren(node);
+        if (visibleKids.length > 0) {
+          let totalKidsH = 0;
+          visibleKids.forEach(function (kid, idx) {
+            totalKidsH += kid._subtreeH + (idx > 0 ? SIBLING_GAP_Y : 0);
+          });
+          let cursorY = topY + (node._subtreeH - totalKidsH) / 2;
+          visibleKids.forEach(function (kid) {
+            layoutNodes(kid, depth + 1, cursorY, list, edges);
+            edges.push({ from: node, to: kid });
+            cursorY += kid._subtreeH + SIBLING_GAP_Y;
+          });
+        }
+      }
+
+      let currentBounds = { minX: 0, minY: 0, width: NODE_WIDTH, height: NODE_HEIGHT };
+
+      function renderMindMap(shouldAutoFit) {
+        computeSubtreeHeights(TREE_DATA);
+        const visibleNodes = [];
+        const visibleEdges = [];
+        layoutNodes(TREE_DATA, 0, 0, visibleNodes, visibleEdges);
+
+        // Hitung batas bounding box seluruh simpul aktif
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        visibleNodes.forEach(function (n) {
+          if (n._x < minX) minX = n._x;
+          if (n._y < minY) minY = n._y;
+          if (n._x + NODE_WIDTH > maxX) maxX = n._x + NODE_WIDTH;
+          if (n._y + NODE_HEIGHT > maxY) maxY = n._y + NODE_HEIGHT;
+        });
+
+        currentBounds = {
+          minX: minX,
+          minY: minY,
+          width: maxX - minX,
+          height: maxY - minY
+        };
+
+        // Render Garis Penghubung SVG
+        mmEdgesSvg.innerHTML = '';
+        const strokeMap = {
+          root: '#4f46e5',
+          blue: '#0284c7',
+          emerald: '#059669',
+          amber: '#d97706',
+          purple: '#7c3aed'
+        };
+
+        visibleEdges.forEach(function (edge) {
+          const x1 = edge.from._x + NODE_WIDTH;
+          const y1 = edge.from._y + NODE_HEIGHT / 2;
+          const x2 = edge.to._x;
+          const y2 = edge.to._y + NODE_HEIGHT / 2;
+          const midX = (x1 + x2) / 2;
+
+          const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          path.setAttribute('d', 'M ' + x1 + ' ' + y1 + ' C ' + midX + ' ' + y1 + ', ' + midX + ' ' + y2 + ', ' + x2 + ' ' + y2);
+          path.setAttribute('fill', 'none');
+          path.setAttribute('stroke', strokeMap[edge.to.theme] || '#64748b');
+          path.setAttribute('stroke-width', '3');
+          path.setAttribute('stroke-linecap', 'round');
+          mmEdgesSvg.appendChild(path);
+        });
+
+        // Render Kartu Simpul
+        mmNodesLayer.innerHTML = '';
+        visibleNodes.forEach(function (node) {
+          const card = document.createElement('div');
+          card.className = 'mm-node theme-' + node.theme;
+          card.style.left = node._x + 'px';
+          card.style.top = node._y + 'px';
+          card.style.width = NODE_WIDTH + 'px';
+          card.style.minHeight = NODE_HEIGHT + 'px';
+
+          const totalKids = node.children ? node.children.length : 0;
+          const openKids = unlockedChildren[node.id] || 0;
+          const hasMoreKids = totalKids > 0 && openKids < totalKids;
+
+          let footerText = '';
+          if (totalKids > 0) {
+            if (hasMoreKids) {
+              footerText = '<span class="node-action-hint">+ Klik buka cabang (' + openKids + '/' + totalKids + ')</span>';
+            } else {
+              footerText = '<span class="node-done-hint">✓ Lengkap (' + totalKids + '/' + totalKids + ')</span>';
+            }
+          } else {
+            footerText = '<span class="node-action-hint">Klik untuk penjelasan</span>';
+          }
+
+          card.innerHTML =
+            '<div class="node-header">' +
+              '<span class="node-badge">' + node.category + '</span>' +
+              '<button type="button" class="node-info-btn" title="Info Detail">i</button>' +
+            '</div>' +
+            '<div class="node-title">' + node.title + '</div>' +
+            '<div class="node-footer">' + footerText + '</div>';
+
+          // Klik tombol 'i' -> langsung buka modal penjelasan
+          const infoBtn = card.querySelector('.node-info-btn');
+          infoBtn.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            openInfoModal(node);
+          });
+
+          // Klik kartu simpul -> buka cabang berikutnya satu per satu atau buka penjelasan
+          card.addEventListener('click', function () {
+            if (camera.moved) return;
+            if (hasMoreKids) {
+              unlockedChildren[node.id] = openKids + 1;
+              camera.autoFit = true;
+              renderMindMap(true);
+            } else {
+              openInfoModal(node);
+            }
+          });
+
+          mmNodesLayer.appendChild(card);
+        });
+
+        updateProgressUI(visibleNodes.length);
+
+        if (shouldAutoFit && camera.autoFit) {
+          fitTreeToViewport();
+        } else {
+          applyCameraTransform();
+        }
+      }
+
+      function updateProgressUI(visibleCount) {
+        progressBadge.textContent = visibleCount + ' / ' + TOTAL_NODES + ' Simpul';
+
+        if (visibleCount >= TOTAL_NODES) {
+          mmGuideText.innerHTML = '<strong>Hebat!</strong> Semua 23 simpul terbuka. Klik simpul mana saja untuk membaca detail, atau buka <strong>Asesmen SOLO &amp; Bloom</strong>.';
+          btnOpenAssessment.classList.remove('hidden');
+          if (!hasShownBanner) {
+            hasShownBanner = true;
+            completionBanner.classList.remove('hidden');
+          }
+        } else {
+          const rootOpen = unlockedChildren['root'] || 0;
+          if (rootOpen < 4) {
+            mmGuideText.innerHTML = 'Klik kotak <strong>Kerangka Kerja Pembelajaran Mendalam</strong> untuk memunculkan cabang utama berikutnya (' + rootOpen + '/4).';
+          } else {
+            mmGuideText.innerHTML = 'Klik setiap <strong>cabang utama</strong> (dan simpul <em>Memahami</em>) untuk membuka seluruh anakannya satu per satu.';
+          }
+        }
+      }
+
+      // ===================================================================
+      // 7. KONTROL KAMERA: AUTO-FIT, DRAG/PAN, PINCH-ZOOM & SLIDER
+      // ===================================================================
+      function applyCameraTransform() {
+        mmStage.style.transform = 'translate(' + camera.x + 'px, ' + camera.y + 'px) scale(' + camera.scale + ')';
+        const pct = Math.round(camera.scale * 100);
+        zoomSlider.value = Math.min(200, Math.max(25, pct));
+        zoomPercent.textContent = pct + '%';
+
+        if (camera.autoFit) {
+          btnAutoFit.classList.add('active');
+        } else {
+          btnAutoFit.classList.remove('active');
+        }
+      }
+
+      function fitTreeToViewport() {
+        const rect = mmViewport.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+
+        const padX = 36;
+        const padTop = 36;
+        const padBottom = 76; // ruang untuk dock kontrol zoom bawah
+
+        const availW = Math.max(160, rect.width - padX * 2);
+        const availH = Math.max(160, rect.height - padTop - padBottom);
+
+        const scaleX = availW / currentBounds.width;
+        const scaleY = availH / currentBounds.height;
+        const targetScale = Math.max(0.25, Math.min(1.05, Math.min(scaleX, scaleY)));
+
+        camera.scale = targetScale;
+        camera.x = padX + (availW - currentBounds.width * targetScale) / 2 - currentBounds.minX * targetScale;
+        camera.y = padTop + (availH - currentBounds.height * targetScale) / 2 - currentBounds.minY * targetScale;
+        applyCameraTransform();
+      }
+
+      function setZoomAtPoint(newScale, focalX, focalY) {
+        const clamped = Math.max(0.25, Math.min(2.0, newScale));
+        const worldX = (focalX - camera.x) / camera.scale;
+        const worldY = (focalY - camera.y) / camera.scale;
+
+        camera.scale = clamped;
+        camera.x = focalX - worldX * clamped;
+        camera.y = focalY - worldY * clamped;
+        camera.autoFit = false;
+        applyCameraTransform();
+      }
+
+      // Kontrol Tombol Zoom & Pas Layar
+      document.getElementById('btn-zoom-in').addEventListener('click', function () {
+        const rect = mmViewport.getBoundingClientRect();
+        setZoomAtPoint(camera.scale + 0.15, rect.width / 2, rect.height / 2);
+      });
+
+      document.getElementById('btn-zoom-out').addEventListener('click', function () {
+        const rect = mmViewport.getBoundingClientRect();
+        setZoomAtPoint(camera.scale - 0.15, rect.width / 2, rect.height / 2);
+      });
+
+      zoomSlider.addEventListener('input', function (e) {
+        const val = parseFloat(e.target.value) / 100;
+        const rect = mmViewport.getBoundingClientRect();
+        setZoomAtPoint(val, rect.width / 2, rect.height / 2);
+      });
+
+      btnAutoFit.addEventListener('click', function () {
+        camera.autoFit = true;
+        fitTreeToViewport();
+      });
+
+      // Buka Semua & Reset Peta Konsep
+      document.getElementById('btn-expand-all').addEventListener('click', function () {
+        function expandNode(n) {
+          if (n.children && n.children.length > 0) {
+            unlockedChildren[n.id] = n.children.length;
+            n.children.forEach(expandNode);
+          }
+        }
+        expandNode(TREE_DATA);
+        camera.autoFit = true;
+        renderMindMap(true);
+      });
+
+      document.getElementById('btn-reset-tree').addEventListener('click', function () {
+        Object.keys(unlockedChildren).forEach(function (k) {
+          delete unlockedChildren[k];
+        });
+        hasShownBanner = false;
+        completionBanner.classList.add('hidden');
+        camera.autoFit = true;
+        renderMindMap(true);
+      });
+
+      // Gesture Pointer: Geser (Pan) & Cubit Dua Jari (Pinch-to-Zoom)
+      function getDistance(p1, p2) {
+        const dx = p1.clientX - p2.clientX;
+        const dy = p1.clientY - p2.clientY;
+        return Math.sqrt(dx * dx + dy * dy);
+      }
+
+      function getMidpoint(p1, p2) {
+        const rect = mmViewport.getBoundingClientRect();
+        return {
+          x: (p1.clientX + p2.clientX) / 2 - rect.left,
+          y: (p1.clientY + p2.clientY) / 2 - rect.top
+        };
+      }
+
+      mmViewport.addEventListener('pointerdown', function (e) {
+        pointers.set(e.pointerId, e);
+
+        if (pointers.size === 2) {
+          const pts = Array.from(pointers.values());
+          initialPinchDist = getDistance(pts[0], pts[1]);
+          initialPinchScale = camera.scale;
+          camera.isDragging = false;
+          camera.moved = true;
+          return;
+        }
+
+        if (e.target.closest('.zoom-controls-dock') || e.target.closest('.completion-banner')) {
+          return;
+        }
+
+        camera.isDragging = true;
+        camera.moved = false;
+        camera.startX = e.clientX - camera.x;
+        camera.startY = e.clientY - camera.y;
+      });
+
+      mmViewport.addEventListener('pointermove', function (e) {
+        if (pointers.has(e.pointerId)) {
+          pointers.set(e.pointerId, e);
+        }
+
+        if (pointers.size === 2 && initialPinchDist) {
+          const pts = Array.from(pointers.values());
+          const curDist = getDistance(pts[0], pts[1]);
+          const mid = getMidpoint(pts[0], pts[1]);
+          const nextScale = initialPinchScale * (curDist / initialPinchDist);
+          setZoomAtPoint(nextScale, mid.x, mid.y);
+          return;
+        }
+
+        if (!camera.isDragging) return;
+        const nextX = e.clientX - camera.startX;
+        const nextY = e.clientY - camera.startY;
+        if (Math.abs(nextX - camera.x) > 5 || Math.abs(nextY - camera.y) > 5) {
+          camera.moved = true;
+          camera.autoFit = false;
+        }
+        camera.x = nextX;
+        camera.y = nextY;
+        applyCameraTransform();
+      });
+
+      function onPointerUp(e) {
+        pointers.delete(e.pointerId);
+        if (pointers.size < 2) {
+          initialPinchDist = null;
+        }
+        if (pointers.size === 0) {
+          camera.isDragging = false;
+          setTimeout(function () {
+            camera.moved = false;
+          }, 60);
+        }
+      }
+
+      mmViewport.addEventListener('pointerup', onPointerUp);
+      mmViewport.addEventListener('pointercancel', onPointerUp);
+
+      mmViewport.addEventListener('wheel', function (e) {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.12 : 0.89;
+        const rect = mmViewport.getBoundingClientRect();
+        setZoomAtPoint(camera.scale * factor, e.clientX - rect.left, e.clientY - rect.top);
+      }, { passive: false });
+
+      // ===================================================================
+      // 8. MODAL PENJELASAN SIMPUL
+      // ===================================================================
+      function openInfoModal(node) {
+        const headColors = {
+          root: '#1e1b4b',
+          blue: '#0284c7',
+          emerald: '#059669',
+          amber: '#d97706',
+          purple: '#7c3aed'
+        };
+        modalHead.style.backgroundColor = headColors[node.theme] || '#4f46e5';
+        modalCat.textContent = node.category;
+        modalTitle.textContent = node.title;
+        modalDesc.textContent = node.desc;
+        modalExample.textContent = node.example;
+        infoModal.classList.remove('hidden');
+      }
+
+      function closeInfoModal() {
+        infoModal.classList.add('hidden');
+      }
+
+      document.getElementById('btn-modal-close').addEventListener('click', closeInfoModal);
+      document.getElementById('btn-modal-ok').addEventListener('click', closeInfoModal);
+      infoModal.addEventListener('click', function (e) {
+        if (e.target === infoModal) closeInfoModal();
+      });
+
+      // ===================================================================
+      // 9. HALAMAN ASESMEN: 2 MENU & MATERI BERTAHAP SATU PER SATU
+      // ===================================================================
+      const assessMenuScreen = document.getElementById('assessment-menu-screen');
+      const assessDetailScreen = document.getElementById('assessment-detail-screen');
+      const btnFloatingBack = document.getElementById('btn-floating-back');
+      const detailFinishCard = document.getElementById('detail-finish-card');
+
+      function openAssessmentMenu() {
+        activeAssessTopic = null;
+        assessDetailScreen.classList.add('hidden');
+        btnFloatingBack.classList.add('hidden');
+        assessMenuScreen.classList.remove('hidden');
+
+        const soloBadge = document.getElementById('badge-solo-status');
+        const compareBadge = document.getElementById('badge-compare-status');
+
+        if (assessProgress.solo >= SOLO_LEVELS.length) {
+          soloBadge.textContent = '✓ Selesai (5/5)';
+          soloBadge.style.background = '#d1fae5';
+          soloBadge.style.color = '#065f46';
+        } else {
+          soloBadge.textContent = assessProgress.solo + ' / 5 Terbuka';
+        }
+
+        if (assessProgress.compare >= SOLO_VS_BLOOM_ITEMS.length) {
+          compareBadge.textContent = '✓ Selesai (5/5)';
+          compareBadge.style.background = '#d1fae5';
+          compareBadge.style.color = '#065f46';
+        } else {
+          compareBadge.textContent = assessProgress.compare + ' / 5 Terbuka';
+        }
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function openAssessmentTopic(topic) {
+        activeAssessTopic = topic;
+        assessMenuScreen.classList.add('hidden');
+        assessDetailScreen.classList.remove('hidden');
+        btnFloatingBack.classList.remove('hidden');
+        renderAssessmentSteps();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function renderAssessmentSteps() {
+        const isSolo = activeAssessTopic === 'solo';
+        const dataList = isSolo ? SOLO_LEVELS : SOLO_VS_BLOOM_ITEMS;
+        const openedCount = assessProgress[activeAssessTopic];
+        const total = dataList.length;
+
+        const banner = document.getElementById('detail-banner');
+        const catLabel = document.getElementById('detail-cat-label');
+        const titleEl = document.getElementById('detail-title');
+        const counterEl = document.getElementById('detail-counter');
+        const listEl = document.getElementById('detail-steps-list');
+
+        banner.className = 'detail-banner ' + (isSolo ? 'solo-bg' : 'compare-bg');
+        catLabel.textContent = isSolo ? 'Pilihan 1 • Taksonomi SOLO' : 'Pilihan 2 • Perbandingan SOLO & Bloom';
+        titleEl.textContent = isSolo ? '5 Tingkatan Pemahaman Taksonomi SOLO' : 'Perbandingan Taksonomi SOLO & Bloom';
+        counterEl.textContent = openedCount + ' / ' + total;
+
+        listEl.innerHTML = '';
+
+        dataList.forEach(function (item, idx) {
+          const stepNum = idx + 1;
+          const isOpened = stepNum <= openedCount;
+          const isNext = stepNum === openedCount + 1;
+
+          if (isOpened) {
+            const card = document.createElement('div');
+            card.className = 'step-card-open';
+
+            if (isSolo) {
+              card.innerHTML =
+                '<div class="step-card-head">' +
+                  '<div style="display:flex; align-items:center; gap:10px;">' +
+                    '<span class="step-num-pill" style="background:#4f46e5;">' + item.level + '</span>' +
+                    '<strong style="font-size:16px; color:#0f172a;">' + item.name + '</strong>' +
+                  '</div>' +
+                  '<span style="padding:4px 10px; border-radius:999px; font-size:11px; font-weight:800; background:' + item.badgeBg + '; color:' + item.badgeColor + ';">' +
+                    item.phase +
+                  '</span>' +
+                '</div>' +
+                '<p style="font-size:14px; color:#1e293b;">' + item.desc + '</p>' +
+                '<div class="step-example-box">' +
+                  '<strong style="color:#4f46e5;">Contoh Respons Murid:</strong> ' + item.example +
+                '</div>';
+            } else {
+              card.innerHTML =
+                '<div class="step-card-head">' +
+                  '<div style="display:flex; align-items:center; gap:10px;">' +
+                    '<span class="step-num-pill" style="background:#059669;">' + item.step + '</span>' +
+                    '<strong style="font-size:16px; color:#0f172a;">' + item.aspect + '</strong>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="compare-cols">' +
+                  '<div class="compare-box-solo">' +
+                    '<span style="display:inline-block; padding:2px 8px; border-radius:6px; background:#4f46e5; color:#fff; font-size:10px; font-weight:800; margin-bottom:6px;">TAKSONOMI SOLO</span>' +
+                    '<h4 style="font-size:14px; font-weight:800; color:#1e1b4b; margin-bottom:4px;">' + item.soloTitle + '</h4>' +
+                    '<p style="font-size:13px; color:#334155;">' + item.soloDesc + '</p>' +
+                  '</div>' +
+                  '<div class="compare-box-bloom">' +
+                    '<span style="display:inline-block; padding:2px 8px; border-radius:6px; background:#d97706; color:#fff; font-size:10px; font-weight:800; margin-bottom:6px;">TAKSONOMI BLOOM</span>' +
+                    '<h4 style="font-size:14px; font-weight:800; color:#78350f; margin-bottom:4px;">' + item.bloomTitle + '</h4>' +
+                    '<p style="font-size:13px; color:#334155;">' + item.bloomDesc + '</p>' +
+                  '</div>' +
+                '</div>';
+            }
+
+            listEl.appendChild(card);
+          } else if (isNext) {
+            const btnNext = document.createElement('button');
+            btnNext.type = 'button';
+            btnNext.className = 'step-card-next' + (isSolo ? '' : ' compare-next');
+            const label = isSolo ? ('Level ' + item.level + ': ' + item.name) : ('Aspek ' + item.step + ': ' + item.aspect);
+            const accent = isSolo ? '#4f46e5' : '#059669';
+
+            btnNext.innerHTML =
+              '<div style="display:flex; align-items:center; gap:12px;">' +
+                '<span class="step-num-pill" style="background:' + accent + ';">' + stepNum + '</span>' +
+                '<div>' +
+                  '<div style="font-size:14px; font-weight:800; color:#0f172a;">' + label + '</div>' +
+                  '<div style="font-size:12px; font-weight:700; color:' + accent + ';">👆 Klik untuk membuka penjelasan bagian ini</div>' +
+                '</div>' +
+              '</div>' +
+              '<span style="padding:6px 12px; border-radius:10px; background:#ffffff; font-size:12px; font-weight:800; color:' + accent + '; white-space:nowrap;">Buka +</span>';
+
+            btnNext.addEventListener('click', function () {
+              assessProgress[activeAssessTopic] = stepNum;
+              renderAssessmentSteps();
+            });
+
+            listEl.appendChild(btnNext);
+          } else {
+            const locked = document.createElement('div');
+            locked.className = 'step-card-locked';
+            const label = isSolo ? ('Level ' + item.level + ': ' + item.name) : ('Aspek ' + item.step + ': ' + item.aspect);
+            locked.innerHTML =
+              '<span style="width:30px; height:30px; border-radius:8px; background:#cbd5e1; display:inline-flex; align-items:center; justify-content:center; font-size:13px;">🔒</span>' +
+              '<div>' +
+                '<div style="font-size:13px; font-weight:700; color:#475569;">' + label + '</div>' +
+                '<div style="font-size:11px; color:#64748b;">Buka bagian sebelumnya terlebih dahulu</div>' +
+              '</div>';
+            listEl.appendChild(locked);
+          }
+        });
+
+        if (openedCount >= total) {
+          detailFinishCard.classList.remove('hidden');
+        } else {
+          detailFinishCard.classList.add('hidden');
+        }
+      }
+
+      document.getElementById('btn-choose-solo').addEventListener('click', function () {
+        openAssessmentTopic('solo');
+      });
+
+      document.getElementById('btn-choose-compare').addEventListener('click', function () {
+        openAssessmentTopic('compare');
+      });
+
+      btnFloatingBack.addEventListener('click', openAssessmentMenu);
+      document.getElementById('btn-finish-back').addEventListener('click', openAssessmentMenu);
+
+      // Penyesuaian otomatis saat layar dirotasi atau diubah ukurannya
+      window.addEventListener('resize', function () {
+        if (!mindmapView.classList.contains('hidden') && camera.autoFit) {
+          fitTreeToViewport();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
